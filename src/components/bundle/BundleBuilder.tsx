@@ -1,9 +1,14 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { LuSearch, LuArrowRight, LuMessagesSquare,LuPackage,
+import {
+  LuSearch,
+  LuArrowRight,
+  LuMessagesSquare,
+  LuPackage,
   LuShieldCheck,
-  LuSparkles, } from 'react-icons/lu';
+  LuSparkles,
+} from 'react-icons/lu';
 import { useAppSelector } from '@/redux/hooks';
 import { products } from '@/data/products';
 import { filterProducts, DEFAULT_FILTERS } from '@/lib/catalog';
@@ -15,6 +20,9 @@ import ProductCard from '../shared/ProductCard';
 import Faq from '../shared/Faq';
 import Button from '../ui/Button';
 import Breadcrumbs from '../ui/Breadcrumbs';
+
+
+
 export default function BundleBuilder() {
   const selected = useAppSelector((s) => s.bundle.selectedIds);
   const [category, setCategory] = useState('All');
@@ -42,114 +50,115 @@ export default function BundleBuilder() {
   const selectedFirst = [...list.filter((p) => selected.includes(p.id)), ...recommended];
   return (
     <>
-    <section
-  aria-labelledby="bundle-page-title"
-  className="relative isolate overflow-hidden bg-white pb-7"
->
-  {/* Subtle background artwork */}
-  <div
-    aria-hidden="true"
-    className="
+      <section
+        aria-labelledby="bundle-page-title"
+        className="relative isolate overflow-hidden bg-white pb-7"
+      >
+        {/* Subtle background artwork */}
+        <div
+          aria-hidden="true"
+          className="
       pointer-events-none absolute inset-y-0 right-0
       -z-10 hidden w-[48%] md:block
     "
-  >
-    <Image
-      src="/images/editorial/bundle.webp"
-      alt=""
-      fill
-      quality={90}
-      sizes="48vw"
-      className="object-cover object-right opacity-20"
-    />
+        >
+          <Image
+            src="/images/editorial/bundle.webp"
+            alt=""
+            fill
+            quality={90}
+            sizes="48vw"
+            className="object-cover object-right opacity-20"
+          />
 
-    <div
-      className="
+          <div
+            className="
         absolute inset-0
         bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.5)_55%,rgba(255,255,255,0.15)_100%)]
       "
-    />
+          />
 
-    <div
-      className="
+          <div
+            className="
         absolute inset-0
         bg-[linear-gradient(180deg,#fff_0%,transparent_35%,#fff_100%)]
       "
-    />
-  </div>
+          />
+        </div>
 
-  <div className="container relative">
-    <Breadcrumbs items={[{ label: 'Build a bundle' }]} />
+        <div className="container relative">
+          <Breadcrumbs items={[{ label: 'Build a bundle' }]} />
 
-    <div className="mx-auto max-w-4xl py-3 text-center sm:py-4">
-      <div className="mb-4 inline-flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="h-px w-7 bg-[#d4bd96]"
-        />
+          <div className="mx-auto max-w-4xl py-3 text-center sm:py-4">
+            <div className="mb-4 inline-flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-7 bg-[#d4bd96]" />
 
-        <span
-          className="
+              <span
+                className="
             text-[9px] font-bold uppercase
             tracking-[0.25em] text-[#a47b3e]
           "
-        >
-          Build it your way
-        </span>
+              >
+                Build it your way
+              </span>
 
-        <span
-          aria-hidden="true"
-          className="h-px w-7 bg-[#d4bd96]"
-        />
-      </div>
+              <span aria-hidden="true" className="h-px w-7 bg-[#d4bd96]" />
+            </div>
 
-      <h1
-        id="bundle-page-title"
-        className="
+            <h1
+              id="bundle-page-title"
+              className="
           text-[clamp(32px,4.1vw,52px)]!
           font-extrabold! leading-[1.12]!
           tracking-[-0.045em]! text-[#282921]
         "
-      >
-        Your essentials.{' '}
-        <span
-          className="
+            >
+              Your essentials.{' '}
+              <span
+                className="
             block font-serif font-medium! italic
             tracking-[-0.035em] text-[#ae8346]
             sm:inline
           "
-        >
-          Your bundle.
-        </span>
-      </h1>
+              >
+                Your bundle.
+              </span>
+            </h1>
 
-      <p
-        className="
+            <p
+              className="
           mx-auto mt-3 max-w-[440px]
           text-[12px] leading-[1.8] text-[#898378]
           sm:text-[13px]
         "
-      >
-        Choose 2–5 eligible products.
-        <br className="sm:hidden" /> Your savings grow with every pick.
-      </p>
-    </div>
+            >
+              Choose 2–5 eligible products.
+              <br className="sm:hidden" /> Your savings grow with every pick.
+            </p>
+          </div>
 
-    <div className="mx-auto mt-3 max-w-[850px] sm:mt-4">
-      <div
-        aria-hidden="true"
-        className="
+          <div className="mx-auto mt-3 max-w-[850px] sm:mt-4">
+            <div
+              aria-hidden="true"
+              className="
           mb-4 h-px
           bg-gradient-to-r from-transparent
           via-[#e1d3bc] to-transparent
         "
-      />
+            />
 
-      <BundleMilestones count={selected.length} />
-    </div>
-  </div>
-</section>
-      <div className="container">
+            <BundleMilestones count={selected.length} />
+          </div>
+        </div>
+      </section>
+      <div
+  className="
+  mx-2
+    mt-8 grid min-w-0 grid-cols-1
+    items-start gap-6
+    lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]
+  "
+>
         <BundleSlots
           onAdd={() => {
             picker.current?.scrollIntoView({ behavior: 'smooth' });
@@ -157,7 +166,7 @@ export default function BundleBuilder() {
           }}
         />
         <div className="grid lg:grid-cols-[2.2fr_1fr] gap-6 mt-8 items-start">
-          <section ref={picker}>
+          <section ref={picker} className='min-w-0'>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
               <h2 className="text-[28px]!">Find your next essential.</h2>
               <div className="relative w-full sm:max-w-[300px]">
@@ -175,32 +184,56 @@ export default function BundleBuilder() {
                 />
               </div>
             </div>
-            <div className="flex justify-between items-center gap-3 mb-4">
-              <div className="flex gap-2 overflow-auto">
-                {['All', 'Chargers', 'Cables', 'Power banks', 'Cases', 'Audio'].map((c) => (
-                  <button
-                    key={c}
-                    className={`pill ${category === c ? 'selected' : ''}`}
-                    onClick={() => {
-                      setCategory(c);
-                      setLimit(6);
-                    }}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-              <select
-                className="field min-h-9! text-[10px]! w-[155px]! shrink-0 hidden sm:block"
-                aria-label="Sort bundle products"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortOrder)}
-              >
-                <option value="recommended">Sort: Recommended</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-              </select>
-            </div>
+            <div className="mb-4 flex w-full min-w-0 items-center gap-3">
+  <div
+    className="
+      flex min-w-0 flex-1 gap-2
+      overflow-x-auto overscroll-x-contain
+      [scrollbar-width:none]
+      [&::-webkit-scrollbar]:hidden
+    "
+  >
+    {[
+      'All',
+      'Chargers',
+      'Cables',
+      'Power banks',
+      'Cases',
+      'Audio',
+    ].map((c) => (
+      <button
+        key={c}
+        type="button"
+        className={`
+          pill shrink-0 whitespace-nowrap
+          ${category === c ? 'selected' : ''}
+        `}
+        onClick={() => {
+          setCategory(c);
+          setLimit(6);
+        }}
+      >
+        {c}
+      </button>
+    ))}
+  </div>
+
+  <select
+    className="
+      field hidden min-h-9! w-[155px]!
+      shrink-0 text-[10px]! sm:block
+    "
+    aria-label="Sort bundle products"
+    value={sort}
+    onChange={(event) => {
+      setSort(event.target.value as SortOrder);
+    }}
+  >
+    <option value="recommended">Sort: Recommended</option>
+    <option value="price-asc">Price: low to high</option>
+    <option value="price-desc">Price: high to low</option>
+  </select>
+</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {selectedFirst.slice(0, limit).map((p) => (
                 <ProductCard key={p.id} product={p} mode="bundle" />

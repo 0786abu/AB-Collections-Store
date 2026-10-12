@@ -308,42 +308,6 @@ export default function ProductCard({
             />
           )}
 
-          {/* Image navigation dots */}
-          {/* <div
-            role="group"
-            aria-label={`${p.name} images`}
-            className="
-            absolute bottom-[3%] left-[44%] z-10
-            flex -translate-x-1/2 items-center
-          "
-          >
-            {p.images.map((image, imageIndex) => (
-              <button
-                key={`${image}-${imageIndex}`}
-                type="button"
-                onClick={() => setCurvedImageIndex(imageIndex)}
-                aria-label={`Show ${p.name} image ${imageIndex + 1}`}
-                aria-pressed={curvedImageIndex === imageIndex}
-                className="
-                grid h-7 w-[5.5cqw] min-w-4
-                place-items-center rounded-full
-                focus-visible:outline-2
-                focus-visible:outline-[#b38b4d]
-              "
-              >
-                <span
-                  className={`
-                  block size-[1.7cqw] min-h-[4px] min-w-[4px]
-                  max-h-[7px] max-w-[7px] rounded-full
-                  transition-colors duration-200
-                  ${curvedImageIndex === imageIndex ? 'bg-[#b38b4d]' : 'bg-[#d7d0c6]'}
-                `}
-                />
-              </button>
-            ))}
-          </div> */}
-
-          {/* Existing cart / bundle action */}
           <button
             type="button"
             onClick={isBundle ? handleBundle : handleAddToCart}
