@@ -62,7 +62,7 @@ export default function ReviewsSection({ product: p }: { product: Product }) {
   ];
   const average = rows.length
     ? (rows.reduce((s, r) => s + r.rating, 0) / rows.length).toFixed(1)
-    : '—';
+    : '0';
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
