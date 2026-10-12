@@ -136,22 +136,83 @@ export default function BundleBuilder() {
           <BundleSummary />
         </div>
         <div className="grid md:grid-cols-2 gap-6 mt-8">
-          <div className="soft-panel flex items-center gap-4 p-5">
-            <span className="icon-button gold-text">
-              <LuMessagesSquare size={22} />
-            </span>
-            <div className="flex-1">
-              <h3 className="text-lg!">Need help choosing the right fit?</h3>
-              <p className="muted text-xs mt-2">
-                Check your device, connector and product condition before adding.
-              </p>
-            </div>
-            <Button href="/contact" size="small">
-              Ask us <LuArrowRight size={14} />
-            </Button>
-          </div>
+          <div
+  className="
+    relative isolate grid gap-5 overflow-hidden
+    rounded-[24px] border border-[#e7dccb]
+    bg-[linear-gradient(120deg,#fcfaf6,#f6efe3)]
+    p-5 sm:grid-cols-[minmax(0,1fr)_auto]
+    sm:items-center sm:p-6
+    shadow-[0_5px_18px_rgba(107,83,44,0.045),inset_0_1px_1px_#ffffff]
+  "
+>
+  <div className="flex min-w-0 items-start gap-4 sm:items-center">
+    <span
+      className="
+        grid size-12 shrink-0 place-items-center
+        rounded-[16px] border border-white
+        bg-[#f5ecdc] text-[#a77e3f]
+        shadow-[inset_2px_2px_5px_#9b773d15,inset_-3px_-3px_7px_#ffffff]
+        sm:size-14
+      "
+    >
+      <LuMessagesSquare
+        size={24}
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    </span>
+
+    <div className="min-w-0">
+      <span
+        className="
+          mb-2 block text-[9px] font-bold uppercase
+          tracking-[0.2em] text-[#a78553]
+        "
+      >
+        A little guidance
+      </span>
+
+      <h3
+        className="
+          text-[17px]! font-bold! leading-[1.3]!
+          tracking-[-0.03em]! text-[#393a32]
+          sm:text-[20px]!
+        "
+      >
+        Need help choosing the right fit?
+      </h3>
+
+      <p className="mt-2 max-w-md text-[12px] leading-[1.8] text-[#827a6d]">
+        Check your device, connector and product condition before adding.
+      </p>
+    </div>
+  </div>
+
+  <Button
+    href="/contact"
+    variant="gold"
+    size="small"
+    className="
+      group/help min-h-11 w-full
+      justify-center! rounded-full! px-5!
+      sm:w-auto
+    "
+  >
+    Ask us
+
+    <LuArrowRight
+      size={16}
+      aria-hidden="true"
+      className="
+        transition-transform duration-200
+        motion-safe:group-hover/help:translate-x-1
+      "
+    />
+  </Button>
+</div>
           <div>
-            <h4 className="font-bold text-xs mb-3">Frequently asked questions</h4>
+            <h4 className="font-bold text-xs mb-3!">Frequently asked questions</h4>
             <Faq />
           </div>
         </div>

@@ -10,7 +10,7 @@ export default function ContactFaq() {
           <br />
           might help.
         </h2>
-        <p className="muted text-xs mt-3">
+        <p className="muted text-xs mt-3!">
           Find answers to common questions about products, orders and bundles.
         </p>
       </div>

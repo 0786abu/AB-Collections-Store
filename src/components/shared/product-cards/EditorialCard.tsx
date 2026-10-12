@@ -52,11 +52,25 @@ type Props = {
 // Intersect two masks so all four photo edges blend into the card.
 const photoFade: CSSProperties = {
   maskImage:
-    "linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 4%,#000 94%,transparent)",
+    'linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
   WebkitMaskImage:
-    "linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 4%,#000 94%,transparent)",
-  maskComposite: "intersect",
-  WebkitMaskComposite: "source-in",
+    'linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+  maskRepeat: 'no-repeat',
+  WebkitMaskRepeat: 'no-repeat',
+  maskSize: '100% 100%',
+  WebkitMaskSize: '100% 100%',
+};
+
+// Top + bottom fade
+const verticalFade: CSSProperties = {
+  maskImage:
+    'linear-gradient(180deg, transparent 0%, #000 5%, #000 93%, transparent 100%)',
+  WebkitMaskImage:
+    'linear-gradient(180deg, transparent 0%, #000 5%, #000 93%, transparent 100%)',
+  maskRepeat: 'no-repeat',
+  WebkitMaskRepeat: 'no-repeat',
+  maskSize: '100% 100%',
+  WebkitMaskSize: '100% 100%',
 };
 
 const raised =
@@ -161,62 +175,51 @@ export default function EditorialCard(props: Props) {
   ].filter((spec) => Boolean(spec.value));
 
   function photo(className: string) {
-    return (
-      <Link
-        href={`/product/${p.slug}`}
-        aria-label={`View ${p.name}`}
-        className={`relative block ${className} ${focus}`}
-      >
-        <Image
-          key={images[imageIndex]}
-          src={images[imageIndex]}
-          alt={`${p.name}, view ${imageIndex + 1}`}
-          fill
-          quality={90}
-          sizes="(max-width:767px) 46vw, (max-width:1023px) 30vw, 380px"
-          className="object-contain object-center"
-          style={photoFade}
-        />
-      </Link>
-    );
-  }
+  const currentImage = images[imageIndex] || images[0];
 
-  function gallery2(vertical = false) {
-    return (
+  return (
+    <Link
+      href={`/product/${p.slug}`}
+      aria-label={`View ${p.name}`}
+      className={`relative block overflow-hidden ${className} ${focus}`}
+    >
+      {/* Measures the available photo space */}
       <div
-        role="group"
-        aria-label={`${p.name} photographs`}
-        className={`${raised} relative z-10 flex ${vertical ? "w-[18%] flex-col rounded-[4cqw] p-[1.6cqw]" : "w-fit max-w-full items-center rounded-full p-[1.2cqw]"} gap-[1.4cqw]`}
+        className="
+          absolute inset-0
+          grid place-items-center
+          [container-type:size]
+        "
       >
-        {images.slice(0, 2).map((src, i) => (
-          <button
-            key={`${src}-${i}`}
-            type="button"
-            aria-label={`Show ${p.name} image ${i + 1}`}
-            aria-pressed={imageIndex === i}
-            onClick={() => setImageIndex(i)}
-            className={`${interactive} relative shrink-0 overflow-hidden rounded-[2cqw] border-2 ${vertical ? "aspect-square w-full" : "size-[12cqw]"} ${imageIndex === i ? "border-[#b98a45]" : "border-white"}`}
-          >
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes="60px"
-              className="object-contain"
-            />
-          </button>
-        ))}
-        {/* <button
-          type="button"
-          onClick={() => dialog.current?.showModal()}
-          aria-label={`Open all ${p.name} images`}
-          className={`${interactive} grid shrink-0 place-items-center ${vertical ? "aspect-square w-full" : "size-[10cqw]"} rounded-[2cqw] text-[#8a672e]`}
+        {/* Fits the square product photo inside the available space */}
+        <div
+          className="
+            relative
+            h-[min(100cqw,100cqh)]
+            w-[min(100cqw,100cqh)]
+          "
+          style={photoFade}
         >
-          <LuExpand className="size-[clamp(12px,5cqw,20px)]" />
-        </button> */}
+          <Image
+            key={currentImage}
+            src={currentImage}
+            alt={`${p.name}, view ${imageIndex + 1}`}
+            fill
+            quality={90}
+            sizes="
+              (max-width:767px) 46vw,
+              (max-width:1023px) 30vw,
+              380px
+            "
+            className="object-contain object-center"
+            style={verticalFade}
+          />
+        </div>
       </div>
-    );
-  }
+    </Link>
+  );
+}
+
   function gallery(vertical = false) {
     const count = vertical ? 2 : 4;
     return (

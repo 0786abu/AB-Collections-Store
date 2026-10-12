@@ -10,7 +10,7 @@ export default function ContactIntro() {
         <br />
         <span className="gold-text">right answer.</span>
       </h1>
-      <p className="muted text-sm mt-4 mb-7">
+      <p className="muted text-sm my-4!">
         Ask about an accessory, an order or your next bundle.
       </p>
       <div className="space-y-5">
