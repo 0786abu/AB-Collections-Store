@@ -62,7 +62,7 @@ export default function CheckoutForm() {
             <LuMapPin className="gold-text" size={23} />
             Where should it go?
           </h3>
-          <p className="muted text-xs mt-2 mb-5">Your details, carefully delivered.</p>
+          <p className="muted text-xs mt-2! mb-5!">Your details, carefully delivered.</p>
           {addresses.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-5">
               <button
@@ -256,7 +256,7 @@ export default function CheckoutForm() {
             .
           </span>
         </label>
-        <Button type="submit" variant="gold" className="w-full mt-4" disabled={loading || !agreed}>
+        <Button type="submit" variant="gold" className="w-full my-4" disabled={loading || !agreed}>
           <LuShoppingBag size={20} />
           {loading ? 'Placing your order…' : 'Place order'}
           <LuArrowRight />
