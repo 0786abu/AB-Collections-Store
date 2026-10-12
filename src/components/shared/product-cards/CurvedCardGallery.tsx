@@ -23,6 +23,19 @@ type DragState = {
   dragging: boolean;
 };
 
+const imageFade: CSSProperties = {
+  maskImage:
+    'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
+  WebkitMaskImage:
+    'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
+  maskComposite: 'intersect',
+  WebkitMaskComposite: 'source-in',
+  maskRepeat: 'no-repeat',
+  WebkitMaskRepeat: 'no-repeat',
+  maskSize: '100% 100%',
+  WebkitMaskSize: '100% 100%',
+};
+
 export default function CurvedCardGallery({
   product: p,
   fade,
@@ -34,24 +47,30 @@ export default function CurvedCardGallery({
   const [activeIndex, setActiveIndex] = useState(0);
 
   function scrollToImage(index: number) {
-    const track = trackRef.current;
+  const track = trackRef.current;
 
-    if (!track || !track.clientWidth) return;
+  if (!track || !track.clientWidth) return;
 
-    const target = Math.max(
-      0,
-      Math.min(p.images.length - 1, index),
-    );
+  const target = Math.max(
+    0,
+    Math.min(p.images.length - 1, index),
+  );
 
-    track.scrollTo({
-      left: target * track.clientWidth,
-      behavior: window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches
-        ? 'auto'
-        : 'smooth',
-    });
-  }
+  const slide = track.children[target] as HTMLElement | undefined;
+
+  if (!slide) return;
+
+  setActiveIndex(target);
+
+  track.scrollTo({
+    left: slide.offsetLeft,
+    behavior: window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+      ? 'auto'
+      : 'smooth',
+  });
+}
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     // Mobile touch scrolling is handled directly by the browser.
@@ -162,25 +181,32 @@ export default function CurvedCardGallery({
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
           onLostPointerCapture={finishDrag}
-          onScroll={(event) => {
-            const track = event.currentTarget;
+         onScroll={(event) => {
+  const track = event.currentTarget;
+  const slides = Array.from(track.children) as HTMLElement[];
 
-            if (!track.clientWidth) return;
+  if (!slides.length) return;
 
-            const nextIndex = Math.max(
-              0,
-              Math.min(
-                p.images.length - 1,
-                Math.round(
-                  track.scrollLeft / track.clientWidth,
-                ),
-              ),
-            );
+  // Find the slide nearest to the current scroll position.
+  const nearestIndex = slides.reduce(
+    (nearest, slide, index) => {
+      const distance = Math.abs(
+        slide.offsetLeft - track.scrollLeft,
+      );
 
-            setActiveIndex((current) =>
-              current === nextIndex ? current : nextIndex,
-            );
-          }}
+      const nearestDistance = Math.abs(
+        slides[nearest].offsetLeft - track.scrollLeft,
+      );
+
+      return distance < nearestDistance ? index : nearest;
+    },
+    0,
+  );
+
+  setActiveIndex((current) =>
+    current === nearestIndex ? current : nearestIndex,
+  );
+}}
           onClickCapture={(event) => {
             if (Date.now() < blockClickUntil.current) {
               event.preventDefault();
@@ -212,26 +238,36 @@ export default function CurvedCardGallery({
                 focus-visible:outline-[#b38b4d]
               "
             >
-              <Image
-                src={src}
-                alt={`${p.name}, image ${index + 1}`}
-                fill
-                quality={90}
-                draggable={false}
-                sizes="
-                  (max-width:767px) 46vw,
-                  (max-width:1023px) 30vw,
-                  320px
-                "
-                className="
-                  pointer-events-none
-                  object-contain object-center
-                  transition-transform duration-500
-                  motion-safe:group-hover:scale-[1.035]
-                  motion-reduce:transition-none
-                "
-                style={fade}
-              />
+              <div className="absolute inset-0 grid place-items-center [container-type:size]">
+  <div
+    className="
+      relative
+      h-[min(100cqw,100cqh)]
+      w-[min(100cqw,100cqh)]
+    "
+    style={fade}
+  >
+    <Image
+      src={src}
+      alt={`${p.name}, image ${index + 1}`}
+      fill
+      quality={90}
+      draggable={false}
+      sizes="
+        (max-width:767px) 46vw,
+        (max-width:1023px) 30vw,
+        320px
+      "
+      className="
+        pointer-events-none
+        object-contain object-center
+        transition-transform duration-500
+        motion-safe:group-hover:scale-[1.035]
+        motion-reduce:transition-none
+      "
+    />
+  </div>
+</div>
             </Link>
           ))}
         </div>
@@ -239,41 +275,55 @@ export default function CurvedCardGallery({
 
       {/* Dots stay synchronized with scrolling */}
       <div
-        className="
-          absolute bottom-[3%] left-[44%] z-10
-          flex -translate-x-1/2 items-center
-        "
-      >
-        {p.images.map((src, index) => (
-          <button
-            key={`${src}-dot-${index}`}
-            type="button"
-            onClick={() => scrollToImage(index)}
-            aria-label={`Show ${p.name} image ${index + 1}`}
-            aria-pressed={activeIndex === index}
-            className="
-              grid h-7 w-[5.5cqw] min-w-4
-              place-items-center rounded-full
-              focus-visible:outline-2
-              focus-visible:outline-[#b38b4d]
-            "
-          >
-            <span
-              className={`
-                block size-[1.7cqw]
-                min-h-[4px] min-w-[4px]
-                max-h-[7px] max-w-[7px]
-                rounded-full transition-colors duration-200
-                ${
-                  activeIndex === index
-                    ? 'bg-[#b38b4d]'
-                    : 'bg-[#d7d0c6]'
-                }
-              `}
-            />
-          </button>
-        ))}
-      </div>
+  role="group"
+  aria-label="Choose product image"
+  className="
+    pointer-events-auto
+    absolute bottom-[3%] left-[44%] z-50
+    flex -translate-x-1/2 items-center
+  "
+>
+  {p.images.map((src, index) => (
+    <button
+      key={`${src}-dot-${index}`}
+      type="button"
+      onPointerDown={(event) => {
+        event.stopPropagation();
+      }}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        scrollToImage(index);
+      }}
+      aria-label={`Show ${p.name} image ${index + 1}`}
+      aria-pressed={activeIndex === index}
+      className="
+        pointer-events-auto
+        grid h-8 w-[5.5cqw] min-w-5
+        cursor-pointer place-items-center rounded-full
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-[#b38b4d]
+      "
+    >
+      <span
+        className={`
+          pointer-events-none
+          block size-[1.7cqw]
+          min-h-[5px] min-w-[5px]
+          max-h-[7px] max-w-[7px]
+          rounded-full transition-colors duration-200
+          ${
+            activeIndex === index
+              ? 'bg-[#b38b4d]'
+              : 'bg-[#d7d0c6]'
+          }
+        `}
+      />
+    </button>
+  ))}
+</div>
     </div>
   );
 }
