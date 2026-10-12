@@ -33,6 +33,7 @@ const groups = [
     title: 'Explore',
     links: [
       ['Build a bundle', '/build-a-bundle'],
+      ['Product Comparison', '/compare'],
       ['Our story', '/about'],
       ['Your wishlist', '/wishlist'],
       ['My account', '/account'],
