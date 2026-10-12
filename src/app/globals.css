@@ -1274,7 +1274,6 @@ textarea.field {
   position: relative;
 
   flex: 1;
-
   padding-block: 11px;
 
   box-shadow: 4px 4px 8px #4732150e;
@@ -1735,6 +1734,9 @@ textarea.field {
 @media (max-width: 767px) {
   body {
     font-size: 13px;
+  }
+  .milestone-track .pill{
+    padding: 4px !important;
   }
   /* .hero-picture-container {
     display: none !important;

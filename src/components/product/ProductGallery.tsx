@@ -10,8 +10,8 @@ export default function ProductGallery({ product: p }: { product: Product }) {
   const [zoom, setZoom] = useState(false);
   return (
     <>
-      <div className="flex flex-col-reverse md:flex-row gap-3">
-        <div className="grid grid-cols-5 md:flex md:flex-col gap-2 md:w-[75px] shrink-0">
+      <div className="flex flex-col-reverse lg:flex-row gap-3">
+        <div className="grid grid-cols-5 lg:flex lg:flex-col gap-2 lg:w-[75px] shrink-0">
           {p.images.map((image, i) => (
             <button
               key={image}

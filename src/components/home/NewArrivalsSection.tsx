@@ -15,7 +15,7 @@ export default function NewArrivalsSection() {
       />
       <div className="product-grid">
         {picks.map((p) => (
-          <ProductCard key={p.id} product={p} badge="New" />
+          <ProductCard key={p.id} product={p} badge="New" design='new-arrival'   />
         ))}
       </div>
       <div className="text-center mt-6">

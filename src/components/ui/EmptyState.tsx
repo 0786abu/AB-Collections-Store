@@ -17,7 +17,7 @@ export default function EmptyState({
     <div className="empty-state soft-panel">
       <div className="icon-button">{icon ?? <LuShoppingBag size={30} />}</div>
       <h2>{title}</h2>
-      <p className="muted max-w-md mx-auto mt-3 mb-6">{message}</p>
+      <p className="muted my-2!">{message}</p>
       <Button href={href} variant="gold">
         {label}
       </Button>

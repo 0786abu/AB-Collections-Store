@@ -96,7 +96,7 @@ export default function OrderDetailView({ id }: { id: string }) {
       <div className="grid xl:grid-cols-[1.45fr_1fr] gap-5 items-start">
         <div className="space-y-5">
           <section className="soft-panel p-4">
-            <h3 className="text-xl! mb-4">
+            <h3 className="text-xl! mb-6!">
               Order items (
               {o.lines.reduce(
                 (n, l) => n + l.quantity * (l.kind === 'bundle' ? l.productIds.length : 1),

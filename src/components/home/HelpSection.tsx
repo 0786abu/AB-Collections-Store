@@ -26,7 +26,7 @@ export default function HelpSection() {
             Find the cable, charger or case that works with your device.
           </p>
           <div className="mb-5">
-            <Button href="/contact" variant="gold" size="small">
+            <Button href="/contact" className='mt-2' variant="gold" size="small">
               Help me choose <LuArrowRight size={13} />
             </Button>
           </div>

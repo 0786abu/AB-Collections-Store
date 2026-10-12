@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { StartBundle, AddBundleToCart } from '@/redux/actions/bundleActions';
 import { setCartDrawer } from '@/redux/slices/uiSlice';
 import Button from '../ui/Button';
+
 export default function SetupBundle({ product: p }: { product: Product }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function SetupBundle({ product: p }: { product: Product }) {
                   className="rounded-lg w-[45%] aspect-square object-cover"
                 />
                 <div>
-                  <h4 className="text-[10px] font-bold">{item.name}</h4>
+                  <h4 className="text-[10px] line-clamp-2 font-bold">{item.name}</h4>
                   <b className="text-xs mt-2 block">{money(item.price)}</b>
                 </div>
               </div>

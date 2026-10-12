@@ -118,7 +118,7 @@ export default function WishlistView() {
               </select>
             </div>
           </div>
-          <div className="product-grid lg:grid-cols-3!">
+          <div className="product-grid md:grid-cols-3 grid-cols-2 lg:grid-cols-4!">
             {shown.map((p) => (
               <ProductCard
                 key={p.id}

@@ -43,6 +43,7 @@ export default function CuratedPackagesSection() {
               <h3 className="text-xl!">{p.name}</h3>
               <p className="text-xs muted mt-2 mb-4">{p.text}</p>
               <Button
+              className='mt-2'
                 size="small"
                 onClick={() => {
                   dispatch(StartBundle(p.ids));

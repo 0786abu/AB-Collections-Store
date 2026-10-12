@@ -103,14 +103,14 @@ export default function ShopView({
               {list ? (
                 <>
                   <div className="hidden lg:block">
-                    <ProductCard product={p} horizontal />
+                    <ProductCard product={p} design='curved' />
                   </div>
                   <div className="lg:hidden">
-                    <ProductCard product={p} />
+                    <ProductCard product={p} design='curved' />
                   </div>
                 </>
               ) : (
-                <ProductCard product={p} />
+                <ProductCard product={p} design='curved' />
               )}
             </div>
           ))}

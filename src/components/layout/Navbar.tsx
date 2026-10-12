@@ -13,6 +13,7 @@ const links = [
   ['Shop', '/shop'],
   ['About', '/about'],
   ['Contact', '/contact'],
+  ['Bundle', '/build-a-bundle'],
 ];
 export default function Navbar() {
   const pathname = usePathname();

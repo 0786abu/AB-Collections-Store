@@ -45,7 +45,7 @@ export default function BestSellersSection() {
       </div>
       <div className="product-grid">
         {list.map((p) => (
-          <ProductCard key={p.id} product={p} badge="Bestseller" />
+          <ProductCard key={p.id} product={p} badge="Bestseller" design='premium' />
         ))}
       </div>
     </section>

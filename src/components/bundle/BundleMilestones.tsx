@@ -5,7 +5,7 @@ export default function BundleMilestones({ count }: { count: number }) {
   const percent = bundlePercent(count);
   return (
     <div>
-      <div className="milestone-track">
+      <div className="milestone-track flex-w mb-2">
         {BUNDLE_TIERS.map((t) => (
           <div
             key={t.count}

@@ -45,9 +45,9 @@ export default function AccountSidebar() {
             <p className="text-[10px] muted">
               {user.id === 'sample-user' ? 'Sample account' : 'Your account'}
             </p>
+        <p className="muted text-[10px] font-bold mt-2 truncate">{user.email}</p>
           </div>
         </div>
-        <p className="muted text-[10px] mt-2 truncate">{user.email}</p>
       </div>
       <nav className="account-nav" aria-label="Account navigation">
         {links.map(([label, href, Icon]) => {

@@ -21,7 +21,7 @@ export default function ProductInformation({ product: p }: { product: Product })
         >
           Specifications
         </button>
-        <a className="py-4 text-xs muted" href="#reviews">
+        <a className="py-4 text-sm muted" href="#reviews">
           Reviews
         </a>
         <button
@@ -39,7 +39,7 @@ export default function ProductInformation({ product: p }: { product: Product })
               ? 'Choose standard delivery, express or collection at checkout. Delivery charges are calculated separately from product and bundle savings.'
               : p.description}
           </p>
-          <div className="soft-panel p-3 rounded-xl!">
+          <div className="soft-panel p-3 mt-2 rounded-xl!">
             {Object.entries(
               tab === 'Delivery options'
                 ? {

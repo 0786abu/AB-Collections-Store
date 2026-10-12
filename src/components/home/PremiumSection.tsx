@@ -24,12 +24,12 @@ export default function PremiumSection() {
             <h2 className="text-[31px]!">
               Power, beautifully <span className="text-[#e4c287]">engineered.</span>
             </h2>
-            <p className="text-xs mt-4 mb-5 text-white/80">
+            <p className="text-sm mt-4 mb-5 text-white/60 font-[400] font-sans">
               Baseus EnerGeek GR11
               <br />
               Retractable USB-C cable.
             </p>
-            <Button href={`/product/${baseus.slug}`} size="small">
+            <Button className='mt-2' href={`/product/${baseus.slug}`} size="small">
               Explore premium <LuArrowRight size={15} />
             </Button>
           </div>
@@ -47,7 +47,7 @@ export default function PremiumSection() {
                   <p className="muted text-[11px] my-2">
                     {id === 'p005' ? 'Clean, compact power.' : 'Built for everyday connection.'}
                   </p>
-                  <Button href={`/product/${p.slug}`} size="small">
+                  <Button href={`/product/${p.slug}`} className='mt-2' size="small">
                     Shop now <LuArrowRight size={12} />
                   </Button>
                 </div>
