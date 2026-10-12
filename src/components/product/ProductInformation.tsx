@@ -428,7 +428,7 @@ export default function ProductInformation({
             text="Select your delivery option at checkout. Charges are separate from product prices and bundle savings."
           />
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3 mb-6!">
             {deliveryOptions.map(({ title, price, icon: Icon, text }) => (
               <article
                 key={title}

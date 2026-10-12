@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </div>
       <ProductInformation product={p} />
       <SetupBundle product={p} />
-      <ReviewsSection product={p} />
+      {/* <ReviewsSection product={p} /> */}
       <RelatedProducts product={p} />
     </div>
   );
