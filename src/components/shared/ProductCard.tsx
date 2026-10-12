@@ -1,5 +1,6 @@
 "use client";
 import {
+  TouchEvent,
   useEffect,
   useRef,
   useState,
@@ -26,6 +27,7 @@ import { ToggleBundleItem } from "@/redux/actions/bundleActions";
 import IconButton from "../ui/IconButton";
 import Button from "../ui/Button";
 import EditorialCard from "./product-cards/EditorialCard";
+import CurvedCardGallery from "./product-cards/CurvedCardGallery";
 type ProductCardProps = {
   product: Product;
   design?: "default" | "sculpted" | "new-arrival" | "best-seller" | "premium" | "curved";
@@ -75,6 +77,73 @@ export default function ProductCard({
 useEffect(() => {
   setCurvedImageIndex(0);
 }, [p.id]);
+const imageSwipe = useRef<{
+  x: number;
+  y: number;
+  identifier: number;
+} | null>(null);
+
+const blockImageClickUntil = useRef(0);
+
+function handleImageTouchStart(event: TouchEvent<HTMLDivElement>) {
+  imageSwipe.current = null;
+
+  if (event.touches.length !== 1) return;
+
+  const touch = event.touches[0];
+
+  imageSwipe.current = {
+    x: touch.clientX,
+    y: touch.clientY,
+    identifier: touch.identifier,
+  };
+}
+
+function handleImageTouchMove(event: TouchEvent<HTMLDivElement>) {
+  if (event.touches.length !== 1) {
+    imageSwipe.current = null;
+  }
+}
+
+function handleImageTouchEnd(event: TouchEvent<HTMLDivElement>) {
+  const start = imageSwipe.current;
+  imageSwipe.current = null;
+
+  if (!start || event.touches.length > 0) return;
+
+  const touch = Array.from(event.changedTouches).find(
+    (item) => item.identifier === start.identifier,
+  );
+
+  if (!touch) return;
+
+  const distanceX = touch.clientX - start.x;
+  const distanceY = touch.clientY - start.y;
+
+  const horizontalDistance = Math.abs(distanceX);
+  const verticalDistance = Math.abs(distanceY);
+
+  // Allow normal vertical page scrolling.
+  if (
+    horizontalDistance < 12 ||
+    horizontalDistance <= verticalDistance * 1.2
+  ) {
+    return;
+  }
+
+  // Prevent the product link from opening after a swipe.
+  blockImageClickUntil.current = Date.now() + 500;
+
+  if (horizontalDistance < 35 || p.images.length < 2) return;
+
+  setCurvedImageIndex((current) => {
+    const direction = distanceX < 0 ? 1 : -1;
+
+    return (
+      (current + direction + p.images.length) % p.images.length
+    );
+  });
+}
   const wished = ready && saved;
   const sale = salePercent(p.price, p.originalPrice);
   const isSelected = mode === "bundle" ? bundleSelected : selected;
@@ -165,7 +234,7 @@ useEffect(() => {
       />
     );
   }
-  if (design === 'curved') {
+ if (design === 'curved') {
   const isBundle = mode === 'bundle';
 
   const actionDisabled = isBundle
@@ -202,47 +271,15 @@ useEffect(() => {
         }
       `}
     >
-      {/* Product image and curved surface */}
+      {/* Product image and swipe area */}
       <div className="relative aspect-[1/1.12] shrink-0">
-        <div
-          className="
-            absolute inset-0 overflow-hidden
-            rounded-bl-[7cqw] rounded-br-[34cqw]
-            bg-[#f3f0ea]
-          "
-        >
-          <Link
-            href={`/product/${p.slug}`}
-            aria-label={`View ${p.name}`}
-            className="
-              absolute inset-x-[3%] bottom-[10%] top-[13%]
-              block focus-visible:outline-2
-              focus-visible:outline-offset-[-4px]
-              focus-visible:outline-[#b38b4d]
-            "
-          >
-            <Image
-              src={p.images[curvedImageIndex] || p.images[0]}
-              alt={`${p.name}, image ${curvedImageIndex + 1}`}
-              fill
-              quality={90}
-              sizes="
-                (max-width: 767px) 46vw,
-                (max-width: 1023px) 30vw,
-                320px
-              "
-              className="
-                object-contain object-center
-                transition-transform duration-500
-                motion-safe:group-hover:scale-[1.035]
-                motion-reduce:transition-none
-              "
-              style={imageFade}
-            />
-          </Link>
-        </div>
+        <CurvedCardGallery
+  key={p.id}
+  product={p}
+  fade={imageFade}
+/>
 
-        {/* Small editorial label */}
+        {/* Editorial label */}
         <div
           className="
             pointer-events-none absolute left-[5.5%] top-[6%]
@@ -305,7 +342,7 @@ useEffect(() => {
           />
         )}
 
-        {/* Functional image navigation */}
+        {/* Image navigation dots */}
         <div
           role="group"
           aria-label={`${p.name} images`}
@@ -344,7 +381,7 @@ useEffect(() => {
           ))}
         </div>
 
-        {/* Cart button sits inside the curved white corner */}
+        {/* Existing cart / bundle action */}
         <button
           type="button"
           onClick={isBundle ? handleBundle : handleAddToCart}
