@@ -22,7 +22,7 @@ export default function HelpSection() {
             <br />
             with the right fit.
           </h2>
-          <p className="muted text-xs mt-3 mb-4">
+          <p className="muted text-xs mt-3! mb-4!">
             Find the cable, charger or case that works with your device.
           </p>
           <div className="mb-5">
