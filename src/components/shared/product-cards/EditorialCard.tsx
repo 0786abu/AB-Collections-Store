@@ -181,6 +181,42 @@ export default function EditorialCard(props: Props) {
     );
   }
 
+  function gallery2(vertical = false) {
+    return (
+      <div
+        role="group"
+        aria-label={`${p.name} photographs`}
+        className={`${raised} relative z-10 flex ${vertical ? "w-[18%] flex-col rounded-[4cqw] p-[1.6cqw]" : "w-fit max-w-full items-center rounded-full p-[1.2cqw]"} gap-[1.4cqw]`}
+      >
+        {images.slice(0, 2).map((src, i) => (
+          <button
+            key={`${src}-${i}`}
+            type="button"
+            aria-label={`Show ${p.name} image ${i + 1}`}
+            aria-pressed={imageIndex === i}
+            onClick={() => setImageIndex(i)}
+            className={`${interactive} relative shrink-0 overflow-hidden rounded-[2cqw] border-2 ${vertical ? "aspect-square w-full" : "size-[12cqw]"} ${imageIndex === i ? "border-[#b98a45]" : "border-white"}`}
+          >
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="60px"
+              className="object-contain"
+            />
+          </button>
+        ))}
+        {/* <button
+          type="button"
+          onClick={() => dialog.current?.showModal()}
+          aria-label={`Open all ${p.name} images`}
+          className={`${interactive} grid shrink-0 place-items-center ${vertical ? "aspect-square w-full" : "size-[10cqw]"} rounded-[2cqw] text-[#8a672e]`}
+        >
+          <LuExpand className="size-[clamp(12px,5cqw,20px)]" />
+        </button> */}
+      </div>
+    );
+  }
   function gallery(vertical = false) {
     const count = vertical ? 2 : 4;
     return (
@@ -207,14 +243,14 @@ export default function EditorialCard(props: Props) {
             />
           </button>
         ))}
-        <button
+        {/* <button
           type="button"
           onClick={() => dialog.current?.showModal()}
           aria-label={`Open all ${p.name} images`}
           className={`${interactive} grid shrink-0 place-items-center ${vertical ? "aspect-square w-full" : "size-[10cqw]"} rounded-[2cqw] text-[#8a672e]`}
         >
           <LuExpand className="size-[clamp(12px,5cqw,20px)]" />
-        </button>
+        </button> */}
       </div>
     );
   }
@@ -447,7 +483,7 @@ export default function EditorialCard(props: Props) {
                 {finish}
               </span>
             ) : (
-              gallery()
+                gallery()
             )}
           </div>
           <div className="relative mt-[3cqw] flex flex-1 flex-col rounded-tl-[6cqw] rounded-tr-[3cqw] border-t border-white bg-[linear-gradient(140deg,#fffdf9,#f0e9df)] px-[4cqw] pb-[3cqw] pt-[4cqw]">

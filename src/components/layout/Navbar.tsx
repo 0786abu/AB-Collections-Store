@@ -27,13 +27,12 @@ export default function Navbar() {
     0,
   );
   const active = (url: string) =>
-    url === '/'
-      ? pathname === '/'
-      : url === '/shop'
-        ? pathname.startsWith('/shop') ||
-          pathname.startsWith('/product') ||
-          pathname === '/build-a-bundle'
-        : pathname.startsWith(url);
+  url === '/'
+    ? pathname === '/'
+    : url === '/shop'
+      ? pathname.startsWith('/shop') ||
+        pathname.startsWith('/product')
+      : pathname.startsWith(url);
   return (
     <header className="nav-shell">
       <div className="floating-nav">
