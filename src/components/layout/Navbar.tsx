@@ -57,14 +57,20 @@ export default function Navbar() {
             <LuShoppingCart size={21} />
             {hydrated && count > 0 && <span className="nav-badge">{count}</span>}
           </IconButton>
-          <Link
-            href="/wishlist"
-            className="icon-button"
-            title="Your wishlist"
-            aria-label={`Wishlist, ${hydrated ? wishlist.length : 0} saved items`}
-          >
-            <LuHeart size={21} />
-          </Link>
+         <Link
+  href="/wishlist"
+  className="icon-button relative"
+  title="Your wishlist"
+  aria-label={`Wishlist, ${hydrated ? wishlist.length : 0} saved items`}
+>
+  <LuHeart size={21} />
+
+  {hydrated && wishlist.length > 0 && (
+    <span className="nav-badge">
+      {wishlist.length}
+    </span>
+  )}
+</Link>
           <Link
             href="/account"
             className="icon-button"
