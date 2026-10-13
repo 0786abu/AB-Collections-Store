@@ -1,8 +1,20 @@
 import type { AdminOrder, AdminProduct, AdminState, BundleTier } from "./types";
 export const cx = (...parts: (string | false | null | undefined)[]) =>
   parts.filter(Boolean).join(" ");
-export const money = (value: number) =>
+
+export const money = (value: number | string) =>
   `Rs. ${Number(value || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
+
+export function formatCompactPrice(p: string): string {
+  const price = Number(p);
+  return "Rs." + " " + new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  })
+    .format(price)
+    .toLowerCase();
+}
+ // "1t"
 export const date = (value: string, time = false) =>
   new Date(value).toLocaleString("en-GB", {
     day: "2-digit",
@@ -11,12 +23,14 @@ export const date = (value: string, time = false) =>
     timeZone: "Asia/Karachi",
     ...(time ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
+
 export const slugify = (value: string) =>
   value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
 export const initials = (name: string) =>
   name.startsWith("AB ")
     ? "AB"
@@ -29,8 +43,10 @@ export const initials = (name: string) =>
         .toUpperCase();
 export const isSale = (p: AdminProduct) =>
   (p.originalPrice ?? p.price) > p.price;
+
 export const salePercent = (p: AdminProduct) =>
   isSale(p) ? Math.round((1 - p.price / p.originalPrice!) * 100) : 0;
+
 export const itemCount = (o: AdminOrder) =>
   o.lines.reduce(
     (sum, line) =>

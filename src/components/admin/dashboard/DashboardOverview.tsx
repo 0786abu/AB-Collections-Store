@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import {
   LuShoppingCart,
   LuWallet,
@@ -6,37 +6,42 @@ import {
   LuPackage,
   LuStar,
   LuArrowRight,
-} from "react-icons/lu";
-import Link from "next/link";
-import { useAdminSelector } from "@/redux/admin/hooks";
-import { availableStock, money, orderQuantity } from "../lib/utils";
-import PageHeader from "../ui/PageHeader";
-import Button from "../ui/Button";
-import StatCard from "../ui/StatCard";
-import Panel, { panelTitle } from "../ui/Panel";
-import { Badge } from "../ui/Badge";
-import ProductThumb from "../ui/ProductThumb";
-import OrderTable from "../orders/OrderTable";
-import SalesActivity from "./SalesActivity";
+} from 'react-icons/lu';
+import Link from 'next/link';
+import { useAdminSelector } from '@/redux/admin/hooks';
+import { availableStock, money, orderQuantity } from '../lib/utils';
+import PageHeader from '../ui/PageHeader';
+import Button from '../ui/Button';
+import StatCard from '../ui/StatCard';
+import Panel, { panelTitle } from '../ui/Panel';
+import { Badge } from '../ui/Badge';
+import ProductThumb from '../ui/ProductThumb';
+import OrderTable from '../orders/OrderTable';
+import SalesActivity from './SalesActivity';
+
+
+
 export default function DashboardOverview() {
   const state = useAdminSelector((s) => s.admin);
   const orders = state.orders;
   const low = state.products.filter(
-    (p) =>
-      p.publication === "Published" && availableStock(state, p) <= p.lowStock,
+    (p) => p.publication === 'Published' && availableStock(state, p) <= p.lowStock,
   ).length;
+
   const paid = orders
-    .filter((o) => o.paymentStatus === "Paid" && o.status !== "Cancelled")
-    .reduce((sum, o) => sum + o.total, 0);
+    .filter((o) => o.paymentStatus === 'Paid' && o.status !== 'Cancelled')
+    .reduce((sum, o) => sum + o.total, 0).toFixed(0);
+
   const tops = state.products
     .map((p) => ({
       p,
       quantity: orders
-        .filter((o) => o.status === "Delivered")
+        .filter((o) => o.status === 'Delivered')
         .reduce((sum, o) => sum + orderQuantity(o, p.id), 0),
     }))
     .sort((a, b) => b.quantity - a.quantity)
     .slice(0, 3);
+
   return (
     <>
       <PageHeader
@@ -66,10 +71,7 @@ export default function DashboardOverview() {
         />
         <StatCard
           label="Active orders"
-          value={
-            orders.filter((o) => !["Delivered", "Cancelled"].includes(o.status))
-              .length
-          }
+          value={orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status)).length}
           icon={LuClipboardList}
           caption="From confirmation to delivery"
           href="/admin/orders"
@@ -89,22 +91,21 @@ export default function DashboardOverview() {
           <div className="mt-4 space-y-3">
             {[
               {
-                title: "Low-stock products",
+                title: 'Low-stock products',
                 count: low,
-                href: "/admin/inventory",
+                href: '/admin/inventory',
                 icon: LuPackage,
               },
               {
-                title: "New orders",
-                count: orders.filter((o) => o.status === "Order placed").length,
-                href: "/admin/orders",
+                title: 'New orders',
+                count: orders.filter((o) => o.status === 'Order placed').length,
+                href: '/admin/orders',
                 icon: LuShoppingCart,
               },
               {
-                title: "Reviews awaiting approval",
-                count: state.reviews.filter((r) => r.status === "Pending")
-                  .length,
-                href: "/admin/reviews",
+                title: 'Reviews awaiting approval',
+                count: state.reviews.filter((r) => r.status === 'Pending').length,
+                href: '/admin/reviews',
                 icon: LuStar,
               },
             ].map((a) => (
@@ -116,9 +117,7 @@ export default function DashboardOverview() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fcf3e2] text-[#a97a31]">
                   <a.icon size={20} />
                 </span>
-                <span className="min-w-0 flex-1 text-[12px] font-medium">
-                  {a.title}
-                </span>
+                <span className="min-w-0 flex-1 text-[12px] font-medium">{a.title}</span>
                 <Badge>{a.count}</Badge>
                 <LuArrowRight size={13} className="text-[#a38863]" />
               </Link>
@@ -147,7 +146,7 @@ export default function DashboardOverview() {
             {tops.map(({ p, quantity }, i) => (
               <Link
                 key={p.id}
-                href={`/admin/products/${p.id}/edit`}
+                href={`/admin/products/${p.id}`}
                 className="flex items-center gap-3 py-4"
               >
                 <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-[#bf9654] text-[10px] text-white">
@@ -155,12 +154,8 @@ export default function DashboardOverview() {
                 </span>
                 <ProductThumb src={p.images[0]} name={p.name} />
                 <div className="min-w-0 flex-1">
-                  <b className="line-clamp-2 block text-[11px] leading-5">
-                    {p.name}
-                  </b>
-                  <span className="text-[9px] text-[#9a9385]">
-                    {quantity} delivered units
-                  </span>
+                  <b className="line-clamp-2 block text-[11px] leading-5">{p.name}</b>
+                  <span className="text-[9px] text-[#9a9385]">{quantity} delivered units</span>
                 </div>
                 <b className="text-[11px]">{money(p.price)}</b>
               </Link>
