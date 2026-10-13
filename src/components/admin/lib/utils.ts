@@ -5,16 +5,6 @@ export const cx = (...parts: (string | false | null | undefined)[]) =>
 export const money = (value: number | string) =>
   `Rs. ${Number(value || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
 
-export function formatCompactPrice(p: string): string {
-  const price = Number(p);
-  return "Rs." + " " + new Intl.NumberFormat('en-US', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  })
-    .format(price)
-    .toLowerCase();
-}
- // "1t"
 export const date = (value: string, time = false) =>
   new Date(value).toLocaleString("en-GB", {
     day: "2-digit",
