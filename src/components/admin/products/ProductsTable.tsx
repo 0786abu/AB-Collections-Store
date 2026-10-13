@@ -6,6 +6,7 @@ import ProductThumb from "../ui/ProductThumb";
 import { Badge, StatusBadge } from "../ui/Badge";
 import Button from "../ui/Button";
 import EmptyState from "../ui/EmptyState";
+import Link from "next/link";
 export default function ProductsTable({
   products,
   state,
@@ -153,11 +154,12 @@ export default function ProductsTable({
                     </Button>
                     <Button
                       small
-                      onClick={() => onPreview(p)}
+                      href={`/admin/products/${p.id}`}
+                      // onClick={() => onPreview(p)}-
                       className="size-8 min-h-8! px-0!"
                       aria-label={`View ${p.name}`}
                     >
-                      <LuEye size={15} />
+                       <LuEye size={15} />
                     </Button>
                     <Button
                       small
