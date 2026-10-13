@@ -18,6 +18,7 @@ import { Field } from "../ui/Fields";
 import ProductThumb from "../ui/ProductThumb";
 import { Badge } from "../ui/Badge";
 import EmptyState from "../ui/EmptyState";
+import Button from "../ui/Button";
 export default function AdminTopbar({ onMenu }: { onMenu: () => void }) {
   const state = useAdminSelector((s) => s.admin);
   const [search, setSearch] = useState(false);
@@ -66,8 +67,9 @@ export default function AdminTopbar({ onMenu }: { onMenu: () => void }) {
     : [];
   return (
     <>
-      <div className="mb-7 flex min-w-0 items-center gap-3">
-        <button
+      <div className="mb-7 flex min-w-0 justify-between items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button
           type="button"
           onClick={onMenu}
           aria-label="Open admin navigation"
@@ -75,17 +77,20 @@ export default function AdminTopbar({ onMenu }: { onMenu: () => void }) {
         >
           <LuMenu size={20} />
         </button>
+        <Button variant="gold" href="/">Home</Button>
         <button
           type="button"
           onClick={() => setSearch(true)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-[#eee9e2] bg-[#fbfaf7] px-4 text-left text-[12px] text-[#99978f] shadow-[inset_2px_2px_6px_#73664b05,0_2px_7px_#73664b03]"
+          className="flex max-sm:hidden min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-[#eee9e2] bg-[#fbfaf7] px-4 text-left text-[12px] text-[#99978f] shadow-[inset_2px_2px_6px_#73664b05,0_2px_7px_#73664b03]"
         >
           <LuSearch className="shrink-0 text-[#65665e]" size={17} />
           <span className="truncate">
             Search products, orders, customers...
           </span>
         </button>
-        <span className="hidden shrink-0 rounded-full bg-[#f7f2e8] px-3 py-1.5 text-[10px] text-[#837154] sm:inline-flex">
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="hidden shrink-0 rounded-full bg-[#f7f2e8] px-3 py-1.5 text-[10px] text-[#837154] sm:inline-flex">
           <span className="mr-2 text-[#b38b4d]">●</span>Demo data
         </span>
         <button
@@ -116,6 +121,7 @@ export default function AdminTopbar({ onMenu }: { onMenu: () => void }) {
             initials(state.profile.name)
           )}
         </Link>
+        </div>
       </div>
       <Modal
         open={search}
