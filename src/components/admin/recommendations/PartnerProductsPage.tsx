@@ -246,81 +246,117 @@ export default function PartnerProductsPage() {
       </Panel>
 
       {/* Saved pairings */}
-      <Panel className="mt-5">
-        <h2 className={panelTitle}>
-          Saved pairings
-        </h2>
+     <Panel className="mt-5 min-w-0 p-3! sm:p-5!">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <h2 className={panelTitle}>Saved pairings</h2>
 
-        <div className="mt-4 space-y-3">
-          {state.partners.map((pair) => {
-            const product = state.products.find(
-              (item) => item.id === pair.productId,
-            );
+    <Badge tone="gray">
+      {state.partners.length} pairings
+    </Badge>
+  </div>
 
-            const companion = state.products.find(
-              (item) => item.id === pair.partnerId,
-            );
+  <div className="mt-4 space-y-3">
+    {state.partners.map((pair) => {
+      const product = state.products.find(
+        (item) => item.id === pair.productId,
+      );
 
-            return (
-              <div
-                key={pair.productId}
-                className="flex flex-wrap items-center gap-3 rounded-[15px] border border-[#ede6d9] p-3"
-              >
+      const companion = state.products.find(
+        (item) => item.id === pair.partnerId,
+      );
+
+      return (
+        <div
+          key={pair.productId}
+          className="@container min-w-0 rounded-[18px] border border-[#ede6d9] bg-white p-3 shadow-[0_3px_12px_#8b714e06] sm:p-4"
+        >
+          <div className="grid min-w-0 items-center gap-3 @[760px]:grid-cols-[minmax(0,1fr)_auto]">
+            {/* Products */}
+            <div className="grid min-w-0 items-center gap-2 @[480px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @[480px]:gap-3">
+              {/* Main product */}
+              <div className="flex min-w-0 items-center gap-3">
                 <ProductThumb
                   src={product?.images[0]}
                   name={product?.name}
+                  className="size-12! rounded-[12px]"
                 />
 
-                <span className="min-w-0 flex-1 text-[11px]">
-                  {product?.name}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[9px] uppercase tracking-[0.08em] text-[#a59478]">
+                    Main product
+                  </span>
 
-                <LuPlus
-                  size={14}
-                  className="text-[#a78651]"
-                />
+                  <p className="mt-1 break-words text-[12px] font-medium leading-5 text-[#4c4f44]">
+                    {product?.name || "Product unavailable"}
+                  </p>
+                </div>
+              </div>
 
+              {/* Connector */}
+              <span className="ml-3 grid size-6 place-items-center rounded-full border border-[#eee4d0] bg-[#faf6ed] text-[#a78651] @[480px]:ml-0">
+                <LuPlus size={12} />
+              </span>
+
+              {/* Partner product */}
+              <div className="flex min-w-0 items-center gap-3">
                 <ProductThumb
                   src={companion?.images[0]}
                   name={companion?.name}
+                  className="size-12! rounded-[12px]"
                 />
 
-                <span className="min-w-0 flex-1 text-[11px]">
-                  {companion?.name || "No partner"}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[9px] uppercase tracking-[0.08em] text-[#a59478]">
+                    Partner product
+                  </span>
 
-                <Toggle
-                  label={
-                    pair.enabled ? "Enabled" : "Disabled"
-                  }
-                  checked={pair.enabled}
-                  disabled={state.pending.partner}
-                  onChange={(value) =>
-                    dispatch(
-                      SavePartner({
-                        ...pair,
-                        enabled: value,
-                      }),
-                    )
-                  }
-                />
-
-                <Button
-                  small
-                  onClick={() =>
-                    setMainId(pair.productId)
-                  }
-                  aria-label="Edit pairing"
-                >
-                  <LuPencil size={13} />
-                </Button>
+                  <p className="mt-1 break-words text-[12px] font-medium leading-5 text-[#4c4f44]">
+                    {companion?.name || "No partner"}
+                  </p>
+                </div>
               </div>
-            );
-          })}
+            </div>
 
-          {!state.partners.length && <EmptyState />}
+            {/* Controls */}
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-[#eee7dc] pt-3 @[760px]:flex-nowrap @[760px]:justify-end @[760px]:border-t-0 @[760px]:pl-3 @[760px]:pt-0">
+              <Toggle
+                label={pair.enabled ? "Enabled" : "Disabled"}
+                checked={pair.enabled}
+                disabled={state.pending.partner}
+                onChange={(value) =>
+                  dispatch(
+                    SavePartner({
+                      ...pair,
+                      enabled: value,
+                    }),
+                  )
+                }
+              />
+
+              <Button
+                small
+                onClick={() => setMainId(pair.productId)}
+                aria-label={`Edit pairing for ${
+                  product?.name || "this product"
+                }`}
+              >
+                <LuPencil size={13} />
+                Edit
+              </Button>
+            </div>
+          </div>
         </div>
-      </Panel>
+      );
+    })}
+
+    {!state.partners.length && (
+      <EmptyState
+        title="No saved pairings yet."
+        text="Choose two products and save your first pairing."
+      />
+    )}
+  </div>
+</Panel>
 
       <ProductPicker
         open={pick}
