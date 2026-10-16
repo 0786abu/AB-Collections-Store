@@ -146,9 +146,7 @@ export default function BundleBuilder() {
           </div>
         </div>
       </section>
-      {/* Full-width builder content; consistent alignment with the hero container. */}
       <div className="container relative mx-auto min-w-0 pb-14 pt-8 sm:pt-10 lg:pb-20">
-        {/* Keep all five bundle slots on their own row; do not nest the picker beside them. */}
         <div className="min-w-0">
           <BundleSlots
             onAdd={() => {
@@ -158,7 +156,6 @@ export default function BundleBuilder() {
           />
         </div>
 
-        {/* ONE grid: roomy catalog on the left, fixed-width summary on the right. */}
         <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-7 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(260px,300px)] lg:gap-8 xl:gap-10">
           <section ref={picker} className="min-w-0 scroll-mt-24">
             <div className="mb-5 flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -296,7 +293,6 @@ export default function BundleBuilder() {
                 </p>
               </div>
             </div>
-
             <Button
               href="/contact"
               variant="gold"
