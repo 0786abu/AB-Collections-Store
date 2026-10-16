@@ -5,9 +5,6 @@ import {
   LuSearch,
   LuArrowRight,
   LuMessagesSquare,
-  LuPackage,
-  LuShieldCheck,
-  LuSparkles,
 } from 'react-icons/lu';
 import { useAppSelector } from '@/redux/hooks';
 import { products } from '@/data/products';
@@ -20,8 +17,6 @@ import ProductCard from '../shared/ProductCard';
 import Faq from '../shared/Faq';
 import Button from '../ui/Button';
 import Breadcrumbs from '../ui/Breadcrumbs';
-
-
 
 export default function BundleBuilder() {
   const selected = useAppSelector((s) => s.bundle.selectedIds);
@@ -151,25 +146,26 @@ export default function BundleBuilder() {
           </div>
         </div>
       </section>
-      <div
-  className="
-  mx-2
-    mt-8 grid min-w-0 grid-cols-1
-    items-start gap-6
-    lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]
-  "
->
-        <BundleSlots
-          onAdd={() => {
-            picker.current?.scrollIntoView({ behavior: 'smooth' });
-            document.getElementById('bundle-search')?.focus({ preventScroll: true });
-          }}
-        />
-        <div className="grid lg:grid-cols-[2.2fr_1fr] gap-6 mt-8 items-start">
-          <section ref={picker} className='min-w-0'>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-              <h2 className="text-[28px]!">Find your next essential.</h2>
-              <div className="relative w-full sm:max-w-[300px]">
+      {/* Full-width builder content; consistent alignment with the hero container. */}
+      <div className="container relative mx-auto min-w-0 pb-14 pt-8 sm:pt-10 lg:pb-20">
+        {/* Keep all five bundle slots on their own row; do not nest the picker beside them. */}
+        <div className="min-w-0">
+          <BundleSlots
+            onAdd={() => {
+              picker.current?.scrollIntoView({ behavior: 'smooth' });
+              document.getElementById('bundle-search')?.focus({ preventScroll: true });
+            }}
+          />
+        </div>
+
+        {/* ONE grid: roomy catalog on the left, fixed-width summary on the right. */}
+        <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-7 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(260px,300px)] lg:gap-8 xl:gap-10">
+          <section ref={picker} className="min-w-0 scroll-mt-24">
+            <div className="mb-5 flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <h2 className="min-w-0 text-[clamp(22px,2.2vw,28px)]! leading-tight!">
+                Find your next essential.
+              </h2>
+              <div className="relative w-full shrink-0 md:w-[220px] xl:w-[280px]">
                 <LuSearch className="absolute top-3.5 left-3 muted" size={15} />
                 <input
                   id="bundle-search"
@@ -185,56 +181,49 @@ export default function BundleBuilder() {
               </div>
             </div>
             <div className="mb-4 flex w-full min-w-0 items-center gap-3">
-  <div
-    className="
+              <div
+                className="
       flex min-w-0 flex-1 gap-2
       overflow-x-auto overscroll-x-contain
       [scrollbar-width:none]
       [&::-webkit-scrollbar]:hidden
     "
-  >
-    {[
-      'All',
-      'Chargers',
-      'Cables',
-      'Power banks',
-      'Cases',
-      'Audio',
-    ].map((c) => (
-      <button
-        key={c}
-        type="button"
-        className={`
+              >
+                {['All', 'Chargers', 'Cables', 'Power banks', 'Cases', 'Audio'].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`
           pill shrink-0 whitespace-nowrap
           ${category === c ? 'selected' : ''}
         `}
-        onClick={() => {
-          setCategory(c);
-          setLimit(6);
-        }}
-      >
-        {c}
-      </button>
-    ))}
-  </div>
+                    onClick={() => {
+                      setCategory(c);
+                      setLimit(6);
+                    }}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
 
-  <select
-    className="
+              <select
+                className="
       field hidden min-h-9! w-[155px]!
       shrink-0 text-[10px]! sm:block
     "
-    aria-label="Sort bundle products"
-    value={sort}
-    onChange={(event) => {
-      setSort(event.target.value as SortOrder);
-    }}
-  >
-    <option value="recommended">Sort: Recommended</option>
-    <option value="price-asc">Price: low to high</option>
-    <option value="price-desc">Price: high to low</option>
-  </select>
-</div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                aria-label="Sort bundle products"
+                value={sort}
+                onChange={(event) => {
+                  setSort(event.target.value as SortOrder);
+                }}
+              >
+                <option value="recommended">Sort: Recommended</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </select>
+            </div>
+            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
               {selectedFirst.slice(0, limit).map((p) => (
                 <ProductCard key={p.id} product={p} mode="bundle" />
               ))}
@@ -252,9 +241,13 @@ export default function BundleBuilder() {
               </div>
             )}
           </section>
-          <BundleSummary />
+          <aside className="min-w-0 lg:sticky lg:top-24">
+            <BundleSummary />
+          </aside>
         </div>
-        <div className="grid md:grid-cols-2 gap-6 mt-8">
+
+        {/* Help and FAQs belong below both main columns, not inside a grid cell. */}
+        <div className="mt-12 grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:mt-16">
           <div
             className="
     relative isolate grid gap-5 overflow-hidden
