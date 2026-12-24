@@ -11,7 +11,7 @@ export default function NotificationSettings() {
         <LuBell className="gold-text" size={21} />
         Notifications
       </h3>
-      <p className="text-xs muted mt-2 mb-4">Choose what you’d like to hear about.</p>
+      <p className="text-xs muted">Choose what you’d like to hear about.</p>
       {(
         [
           {

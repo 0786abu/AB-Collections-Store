@@ -1,11 +1,15 @@
-export type Category =
-  | 'Chargers'
-  | 'Cables'
-  | 'Power banks'
-  | 'Audio'
-  | 'Cases'
-  | 'Screen protection'
-  | 'Hubs & adapters';
+export type Category = string;
+export type WishlistProduct = Omit<Product, 'description' | 'source'>;
+export type WishlistCategory = 'all' | 'charging' | 'protection' | 'power-banks';
+export type WishlistSort = 'recent' | 'price';
+export type WishlistPage = {
+  products: WishlistProduct[];
+  ids: string[];
+  total: number;
+  totalSaved: number;
+  page: number;
+  pages: number;
+};
 export interface Product {
   id: string;
   slug: string;
@@ -27,6 +31,10 @@ export interface Product {
   premium: boolean;
   source?: string;
 }
+export type OrderProduct = Pick<
+  Product,
+  'id' | 'name' | 'category' | 'slug' | 'price' | 'originalPrice'
+> & { images: string[] };
 export interface ProductLine {
   id: string;
   kind: 'product';
@@ -34,6 +42,7 @@ export interface ProductLine {
   quantity: number;
 }
 export interface BundleLine {
+  discountPercent?: number;
   id: string;
   kind: 'bundle';
   productIds: string[];
@@ -42,6 +51,7 @@ export interface BundleLine {
 }
 export type CartLine = ProductLine | BundleLine;
 export interface Coupon {
+  expiresAt?: string;
   code: string;
   percent: number;
   minimumEligible: number;
@@ -82,23 +92,26 @@ export interface Order {
   bundleSavings: number;
   couponSavings: number;
   couponCode: string | null;
+  couponPercent?: number;
   address: Address;
-  payment: 'Cash on delivery' | 'Bank transfer';
+  payment: 'Cash on delivery' | 'Bank transfer' | 'Stripe';
+  version?: number;
+  phase?: 'pending' | 'confirmed' | 'cancelled' | 'expired';
+  paymentDetails?: {
+    status: string;
+    amount: number;
+    currency: string;
+    sessionId?: string;
+    intentId?: string;
+    paidAt?: string;
+  };
+  lineProducts?: Record<string, OrderProduct[]>;
+  details?: { id: string; couponSavings: number; total: number; couponEligible: boolean }[];
   tracking: string;
   isSample: boolean;
   milestones: { label: OrderStatus; date: string | null }[];
   // Capture the catalog at placement so future price edits cannot change a receipt.
-  products: Product[];
-}
-export interface Review {
-  id: string;
-  productId: string;
-  name: string;
-  rating: number;
-  title: string;
-  message: string;
-  date: string;
-  sample: boolean;
+  products: OrderProduct[];
 }
 export interface CatalogFilters {
   category: string;

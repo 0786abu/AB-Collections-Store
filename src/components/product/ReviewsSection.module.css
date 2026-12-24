@@ -1,0 +1,239 @@
+.section {
+  margin-top: 40px;
+  scroll-margin-top: 110px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.header p {
+  font-size: 12px;
+  color: #8b806e;
+  margin-top: 6px;
+}
+.layout {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.summary {
+  padding: 24px;
+  border-radius: 22px;
+  background: #fcf8f0;
+  border: 1px solid #eee4d1;
+}
+.summary strong {
+  display: block;
+  font-size: 40px;
+  color: #a57932;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.summary p {
+  font-size: 12px;
+  color: #8b806e;
+  margin: 10px 0 20px;
+}
+.bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  color: #8b806e;
+  margin-top: 12px;
+}
+.bar progress {
+  width: 100%;
+  min-width: 0;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eee7dc;
+  accent-color: #b68a43;
+}
+.bar progress::-webkit-progress-bar {
+  background: #eee7dc;
+}
+.bar progress::-webkit-progress-value {
+  background: #b68a43;
+}
+.bar progress::-moz-progress-bar {
+  background: #b68a43;
+}
+.bar span {
+  min-width: 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ede5d6;
+  border-radius: 18px;
+  background: white;
+}
+.person {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.person b {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.person time {
+  display: block;
+  font-size: 10px;
+  color: #978b77;
+  margin-top: 3px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f7efdf;
+  color: #a57932;
+  font-size: 13px;
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #b68a43;
+}
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 10px;
+}
+.rating > span:last-child {
+  font-size: 9px;
+  color: #568066;
+}
+.card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.card p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #8b806e;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eee6d8;
+  margin-top: 20px;
+  padding-top: 16px;
+  font-size: 11px;
+  color: #8b806e;
+}
+.pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pagination button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e9decb;
+  border-radius: 12px;
+  background: #fffcf7;
+  color: #a57932;
+  cursor: pointer;
+}
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pagination button:focus-visible {
+  outline: 2px solid #b68a43;
+  outline-offset: 3px;
+}
+.empty {
+  border: 1px solid #eee5d6;
+  border-radius: 18px;
+  padding: 28px;
+  color: #8b806e;
+  font-size: 13px;
+}
+.error {
+  color: #a63e35;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.skeleton {
+  padding: 20px;
+  border: 1px solid #eee5d6;
+  border-radius: 18px;
+  min-height: 190px;
+}
+.skeleton div {
+  height: 14px;
+  border-radius: 6px;
+  background: #f3eee5;
+  margin-bottom: 18px;
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+.skeleton div:first-child {
+  width: 60%;
+  height: 30px;
+}
+.skeleton div:last-child {
+  height: 48px;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton div {
+    animation: none;
+  }
+}
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

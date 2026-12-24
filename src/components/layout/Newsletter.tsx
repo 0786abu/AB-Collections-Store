@@ -35,13 +35,13 @@ export default function Newsletter({ wide = false }: { wide?: boolean }) {
     >
       <div>
         <h4 className={wide ? 'font-extrabold text-lg' : ''}>Good tech. Better offers.</h4>
-        <p className="muted text-[11px] mt-1">
+        <p className="muted text-[11px]">
           Be the first to know about new arrivals and offers.
         </p>
       </div>
       <form
         onSubmit={submit}
-        className={`flex items-center gap-2 field bg-white! mt-3 ${wide ? 'sm:w-[360px] sm:mt-0' : ''}`}
+        className={`flex items-center gap-2 field bg-white! mt-3 ${wide ? 'sm:mt-0' : ''}`}
       >
         <LuMail size={17} className="muted" />
         <label className="sr-only" htmlFor={wide ? 'newsletter-wide' : 'newsletter-footer'}>
@@ -49,7 +49,7 @@ export default function Newsletter({ wide = false }: { wide?: boolean }) {
         </label>
         <input
           id={wide ? 'newsletter-wide' : 'newsletter-footer'}
-          className="outline-none min-w-0 flex-1 text-xs bg-transparent"
+          className="outline-none min-w-0 flex-1 bg-transparent"
           type="email"
           required
           placeholder={subscribed ? 'You’re on the list!' : 'Enter your email address'}

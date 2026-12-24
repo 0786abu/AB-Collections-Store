@@ -1,25 +1,14 @@
-"use client";
+'use client';
 
-import { useRef, useState, type PointerEvent } from "react";
-import Image from "next/image";
-import {
-  LuArrowLeft,
-  LuArrowRight,
-  LuExpand,
-  LuImage,
-} from "react-icons/lu";
-import type { AdminProduct } from "../../lib/types";
-import { cx } from "../../lib/utils";
-import Modal from "../../ui/Modal";
+import { useRef, useState, type PointerEvent } from 'react';
+import Image from 'next/image';
+import { LuArrowLeft, LuArrowRight, LuExpand, LuImage } from 'react-icons/lu';
+import type { AdminProduct } from '../../lib/types';
+import { cx } from '../../lib/utils';
+import Modal from '../../ui/Modal';
 
-export default function ProductDetailGallery({
-  product,
-}: {
-  product: AdminProduct;
-}) {
-  const photos = product.images
-    .map((src, slot) => ({ src, slot }))
-    .filter((photo) => photo.src);
+export default function ProductDetailGallery({ product }: { product: AdminProduct }) {
+  const photos = product.images.map((src, slot) => ({ src, slot })).filter((photo) => photo.src);
 
   const [selected, setSelected] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -30,26 +19,18 @@ export default function ProductDetailGallery({
     id: number;
   } | null>(null);
 
-  const index = Math.min(
-    selected,
-    Math.max(0, photos.length - 1),
-  );
+  const index = Math.min(selected, Math.max(0, photos.length - 1));
 
   const current = photos[index];
 
   function move(direction: number) {
     if (photos.length > 1) {
-      setSelected(
-        (index + direction + photos.length) % photos.length,
-      );
+      setSelected((index + direction + photos.length) % photos.length);
     }
   }
 
   function startSwipe(event: PointerEvent<HTMLDivElement>) {
-    if (
-      !event.isPrimary ||
-      (event.pointerType === "mouse" && event.button !== 0)
-    ) {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) {
       return;
     }
 
@@ -71,10 +52,7 @@ export default function ProductDetailGallery({
     const dx = event.clientX - first.x;
     const dy = event.clientY - first.y;
 
-    if (
-      Math.abs(dx) >= 40 &&
-      Math.abs(dx) > Math.abs(dy) * 1.5
-    ) {
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       move(dx < 0 ? 1 : -1);
     }
   }
@@ -83,10 +61,8 @@ export default function ProductDetailGallery({
     return (
       <div
         className={cx(
-          "relative overflow-hidden rounded-[22px] border border-[#eee7dc] bg-gradient-to-br from-[#fdfbf7] to-[#f4f0e7]",
-          large
-            ? "h-[min(64dvh,650px)]"
-            : "h-[290px] sm:h-[350px] 2xl:h-[390px]",
+          'relative overflow-hidden rounded-[22px] border border-[#eee7dc] bg-gradient-to-br from-[#fdfbf7] to-[#f4f0e7]',
+          large ? 'h-[min(64dvh,650px)]' : 'h-[290px] sm:h-[350px] 2xl:h-[390px]',
         )}
       >
         <div
@@ -100,12 +76,9 @@ export default function ProductDetailGallery({
             start.current = null;
           }}
           onKeyDown={(event) => {
-            if (
-              event.key === "ArrowRight" ||
-              event.key === "ArrowLeft"
-            ) {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
               event.preventDefault();
-              move(event.key === "ArrowRight" ? 1 : -1);
+              move(event.key === 'ArrowRight' ? 1 : -1);
             }
           }}
         >
@@ -118,20 +91,16 @@ export default function ProductDetailGallery({
               quality={90}
               sizes={
                 large
-                  ? "(max-width:1023px) 90vw, 850px"
-                  : "(max-width:767px) 90vw, (max-width:1279px) 45vw, 620px"
+                  ? '(max-width:1023px) 90vw, 850px'
+                  : '(max-width:767px) 90vw, (max-width:1279px) 45vw, 620px'
               }
-              unoptimized={current.src.startsWith("data:")}
+              unoptimized={current.src.startsWith('data:')}
               draggable={false}
               className="pointer-events-none object-contain p-7 sm:p-9"
             />
           ) : (
             <div className="grid h-full place-content-center gap-3 text-center text-[#aa9674]">
-              <LuImage
-                size={38}
-                strokeWidth={1.2}
-                className="mx-auto"
-              />
+              <LuImage size={38} strokeWidth={1.2} className="mx-auto" />
               <p className="text-xs">No product images yet</p>
             </div>
           )}
@@ -139,10 +108,10 @@ export default function ProductDetailGallery({
 
         <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-[9px] uppercase tracking-[0.15em] text-[#958364] backdrop-blur-sm">
           {current?.slot === 0
-            ? "Cover image"
+            ? 'Cover image'
             : current
               ? `View ${current.slot + 1}`
-              : "Product gallery"}
+              : 'Product gallery'}
         </span>
 
         {!large && current && (
@@ -194,10 +163,7 @@ export default function ProductDetailGallery({
       {frame()}
 
       {!!photos.length && (
-        <div
-          className="mt-3 grid grid-cols-5 gap-2"
-          aria-label="Choose product image"
-        >
+        <div className="mt-3 grid grid-cols-5 gap-2" aria-label="Choose product image">
           {photos.map(({ src, slot }, i) => (
             <button
               key={slot}
@@ -206,10 +172,10 @@ export default function ProductDetailGallery({
               aria-label={`Show image ${slot + 1} of ${product.name}`}
               aria-pressed={index === i}
               className={cx(
-                "relative aspect-square min-w-0 overflow-hidden rounded-[13px] border bg-[#fcfaf6] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b38b4d]",
+                'relative aspect-square min-w-0 overflow-hidden rounded-[13px] border bg-[#fcfaf6] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b38b4d]',
                 index === i
-                  ? "border-[#bd995d] shadow-[0_3px_8px_#a9843f12]"
-                  : "border-[#eee7db] hover:border-[#d6bd93]",
+                  ? 'border-[#bd995d] shadow-[0_3px_8px_#a9843f12]'
+                  : 'border-[#eee7db] hover:border-[#d6bd93]',
               )}
             >
               <Image
@@ -217,7 +183,7 @@ export default function ProductDetailGallery({
                 alt=""
                 fill
                 quality={90}
-                unoptimized={src.startsWith("data:")}
+                unoptimized={src.startsWith('data:')}
                 sizes="(max-width:767px) 16vw, 100px"
                 draggable={false}
                 className="object-contain p-1.5"
@@ -231,12 +197,7 @@ export default function ProductDetailGallery({
         </div>
       )}
 
-      <Modal
-        open={expanded}
-        onClose={() => setExpanded(false)}
-        title={product.name}
-        wide
-      >
+      <Modal open={expanded} onClose={() => setExpanded(false)} title={product.name} wide>
         {frame(true)}
       </Modal>
     </div>

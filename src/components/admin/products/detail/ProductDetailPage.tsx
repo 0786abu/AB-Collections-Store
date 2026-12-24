@@ -1,62 +1,43 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import toast from "react-hot-toast";
-import {
-  LuArrowLeft,
-  LuArrowUpRight,
-  LuPencil,
-  LuLink,
-} from "react-icons/lu";
-import { useAdminSelector } from "@/redux/admin/hooks";
-import PageHeader from "../../ui/PageHeader";
-import Button from "../../ui/Button";
-import Panel from "../../ui/Panel";
-import Tabs from "../../ui/Tabs";
-import EmptyState from "../../ui/EmptyState";
-import Modal from "../../ui/Modal";
-import StockAdjustmentForm from "../../inventory/StockAdjustmentForm";
-import ProductDetailGallery from "./ProductDetailGallery";
-import ProductDetailSummary from "./ProductDetailSummary";
-import ProductDetailMetrics from "./ProductDetailMetrices";
-import ProductDetailOverview from "./ProductDetailOverview";
-import ProductDetailConnections from "./ProductDetailConnections";
-import ProductDetailOrders from "./ProductDetailOrders";
-import ProductDetailReviews from "./ProductDetailReviews";
-import { getProductActivity } from "./productDetailData";
+import { useState } from 'react';
+import Link from 'next/link';
+import toast from 'react-hot-toast';
+import { LuArrowLeft, LuArrowUpRight, LuPencil, LuLink } from 'react-icons/lu';
+import { useAdminSelector } from '@/redux/admin/hooks';
+import PageHeader from '../../ui/PageHeader';
+import Button from '../../ui/Button';
+import Panel from '../../ui/Panel';
+import Tabs from '../../ui/Tabs';
+import EmptyState from '../../ui/EmptyState';
+import Modal from '../../ui/Modal';
+import StockAdjustmentForm from '../../inventory/StockAdjustmentForm';
+import ProductDetailGallery from './ProductDetailGallery';
+import ProductDetailSummary from './ProductDetailSummary';
+import ProductDetailMetrics from './ProductDetailMetrices';
+import ProductDetailOverview from './ProductDetailOverview';
+import ProductDetailConnections from './ProductDetailConnections';
+import ProductDetailOrders from './ProductDetailOrders';
+import ProductDetailReviews from './ProductDetailReviews';
+import { getProductActivity } from './productDetailData';
 
-const tabs = [
-  "Overview",
-  "Product links",
-  "Orders",
-  "Reviews",
-] as const;
+const tabs = ['Overview', 'Product links', 'Orders'] as const;
 
-export default function ProductDetailPage({
-  id,
-}: {
-  id: string;
-}) {
+export default function ProductDetailPage({ id }: { id: string }) {
   const state = useAdminSelector((s) => s.admin);
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Overview");
+  const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
   const [adjust, setAdjust] = useState(false);
 
   const product = state.products.find((item) => item.id === id);
 
   async function copyLink() {
     try {
-      const url = new URL(
-        `/admin/products/${id}`,
-        window.location.origin,
-      ).href;
+      const url = new URL(`/admin/products/${id}`, window.location.origin).href;
 
       await navigator.clipboard.writeText(url);
-      toast.success("Admin product link copied.");
+      toast.success('Admin product link copied.');
     } catch {
-      toast.error(
-        "Clipboard unavailable. Copy this page's address from the browser.",
-      );
+      toast.error("Clipboard unavailable. Copy this page's address from the browser.");
     }
   }
 
@@ -66,11 +47,7 @@ export default function ProductDetailPage({
         <PageHeader
           title="Product not found."
           section="Products"
-          actions={
-            <Button href="/admin/products">
-              Back to products
-            </Button>
-          }
+          actions={<Button href="/admin/products">Back to products</Button>}
         />
         <EmptyState
           title="This product isn't in your collection."
@@ -90,11 +67,7 @@ export default function ProductDetailPage({
         section="Products / Product details"
         actions={
           <>
-            <Button
-              href="/admin/products"
-              small
-              variant="quiet"
-            >
+            <Button href="/admin/products" small variant="quiet">
               <LuArrowLeft size={14} />
               Products
             </Button>
@@ -104,11 +77,7 @@ export default function ProductDetailPage({
               Copy link
             </Button>
 
-            <Button
-              href={`/admin/products/${id}/edit`}
-              variant="gold"
-              small
-            >
+            <Button href={`/admin/products/${id}/edit`} variant="gold" small>
               <LuPencil size={14} />
               Edit product
             </Button>
@@ -123,25 +92,14 @@ export default function ProductDetailPage({
         </div>
       </Panel>
 
-      <ProductDetailMetrics
-        product={product}
-        state={state}
-        activity={activity}
-      />
+      <ProductDetailMetrics product={product} state={state} activity={activity} />
 
       <div className="mb-5">
-        <Tabs
-          items={tabs}
-          value={tab}
-          onChange={setTab}
-        />
+        <Tabs items={tabs} value={tab} onChange={setTab} />
       </div>
 
-      <div
-        role="region"
-        aria-label={`${tab} for ${product.name}`}
-      >
-        {tab === "Overview" && (
+      <div role="region" aria-label={`${tab} for ${product.name}`}>
+        {tab === 'Overview' && (
           <ProductDetailOverview
             product={product}
             state={state}
@@ -150,33 +108,15 @@ export default function ProductDetailPage({
           />
         )}
 
-        {tab === "Product links" && (
-          <ProductDetailConnections
-            product={product}
-            state={state}
-          />
-        )}
+        {tab === 'Product links' && <ProductDetailConnections product={product} state={state} />}
 
-        {tab === "Orders" && (
-          <ProductDetailOrders
-            orders={activity.orders}
-            productId={id}
-          />
-        )}
-
-        {tab === "Reviews" && (
-          <ProductDetailReviews
-            product={product}
-            state={state}
-            activity={activity}
-          />
-        )}
+        {tab === 'Orders' && <ProductDetailOrders orders={activity.orders} productId={id} />}
       </div>
 
+      <ProductDetailReviews key={id} productId={id} />
+
       <div className="mt-5 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#eee3d0] bg-[#fcf9f3] px-4 py-3 text-[10px] text-[#a0927b]">
-        <span>
-          Admin catalog view · changes stay in this demo workspace.
-        </span>
+        <span>Admin catalog view</span>
         <Link
           href={`/admin/products/${id}/edit`}
           className="inline-flex items-center gap-1 text-[#a67d37]"
@@ -186,15 +126,8 @@ export default function ProductDetailPage({
         </Link>
       </div>
 
-      <Modal
-        open={adjust}
-        onClose={() => setAdjust(false)}
-        title="Adjust this product's stock"
-      >
-        <StockAdjustmentForm
-          key={id}
-          productId={id}
-        />
+      <Modal open={adjust} onClose={() => setAdjust(false)} title="Adjust this product's stock">
+        <StockAdjustmentForm key={id} productId={id} />
       </Modal>
     </>
   );

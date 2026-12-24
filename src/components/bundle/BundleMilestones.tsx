@@ -76,12 +76,7 @@ export default function BundleMilestones({ count }: { count: number }) {
       {/* Progress line */}
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#eee9e1]">
         <div
-          className="
-            h-full rounded-full
-            bg-[linear-gradient(90deg,#d4ae70,#ad7930)]
-            transition-[width] duration-500
-            ease-[cubic-bezier(0.22,1,0.36,1)]
-          "
+          className="h-full rounded-full bg-[linear-gradient(90deg,#d4ae70,#ad7930)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             width: `${Math.min(100, (count / 5) * 100)}%`,
           }}
@@ -90,11 +85,7 @@ export default function BundleMilestones({ count }: { count: number }) {
 
       {/* Mobile: stacked | Desktop: inline */}
       <div
-        className="
-          mt-3 flex flex-col items-center
-          gap-1 px-2 text-center
-          sm:flex-row sm:justify-center sm:gap-3
-        "
+        className="mt-3 flex flex-col items-center gap-1 px-2 text-center sm:flex-row sm:justify-center sm:gap-3"
       >
         <strong className="text-[11px] text-[#a8732d] sm:text-xs">
           {count} selected
@@ -107,11 +98,7 @@ export default function BundleMilestones({ count }: { count: number }) {
         />
 
         <span
-          className="
-            max-w-[260px] text-[10px]
-            leading-relaxed text-[#87847d]
-            sm:max-w-none sm:text-xs
-          "
+          className="max-w-[260px] text-[10px] leading-relaxed text-[#87847d] sm:max-w-none sm:text-xs"
         >
           {count === 5
             ? 'Your best bundle savings.'

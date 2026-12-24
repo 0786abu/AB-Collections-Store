@@ -4,7 +4,7 @@ import Faq from '../shared/Faq';
 import Button from '../ui/Button';
 export default function HelpSection() {
   return (
-    <section className="container section pt-0!">
+    <section className="site-container section pt-0!">
       <div className="grid md:grid-cols-2 gap-6">
         <div className="relative min-h-[300px] rounded-2xl overflow-hidden">
           <Image

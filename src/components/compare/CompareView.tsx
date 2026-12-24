@@ -14,7 +14,7 @@ export default function CompareView() {
   const ids = useAppSelector((s) => s.ui.compareIds);
   const selected = products.filter((p) => ids.includes(p.id));
   return (
-    <div className="container">
+    <div className="site-container">
       <Breadcrumbs items={[{ label: 'Compare' }]} />
       <div className="page-heading flex justify-between items-end">
         <div>
@@ -52,7 +52,7 @@ export default function CompareView() {
                         <LuX size={16} />
                       </button>
                     </div>
-                    <h3 className="text-base! mt-4">{p.name}</h3>
+                    <h3 className="text-base!">{p.name}</h3>
                     <b className="gold-text text-lg block mt-2">{money(p.price)}</b>
                     <Button
                       variant="gold"

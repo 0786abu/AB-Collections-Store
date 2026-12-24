@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import { useAppSelector } from '@/redux/hooks';
-import { products } from '@/data/products';
+
 import { calculateCart } from '@/lib/pricing';
 import { money } from '@/lib/money';
 import BundleCartItem from './BundleCartItem';
@@ -14,18 +15,20 @@ import SectionHeading from '../ui/SectionHeading';
 import ProductCard from '../shared/ProductCard';
 import Button from '../ui/Button';
 export default function CartView() {
-  const { lines, coupon } = useAppSelector((s) => s.cart);
-  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const { lines, coupon, products, summary, lineProducts } = useAppSelector((s) => s.cart);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const bundles = lines.filter((l) => l.kind === 'bundle');
   const singles = lines.filter((l) => l.kind === 'product');
   const count = lines.reduce(
     (s, l) => s + l.quantity * (l.kind === 'bundle' ? l.productIds.length : 1),
     0,
   );
-  const totals = calculateCart(lines, products, coupon);
-  if (!hydrated) return <div className="container py-20 text-center muted">Loading your bag…</div>;
+  const totals = summary || calculateCart([], []);
+  if (!hydrated)
+    return <div className="site-container py-20 text-center muted">Loading your bag…</div>;
   return (
-    <div className={`container ${lines.length ? 'has-mobile-bar' : ''}`}>
+    <div className={`site-container ${lines.length ? 'has-mobile-bar' : ''}`}>
       <Breadcrumbs items={[{ label: 'Your bag' }]} />
       <div className="page-heading flex items-end justify-between gap-4">
         <div>
@@ -35,7 +38,7 @@ export default function CartView() {
             {singles.length} {singles.length === 1 ? 'single item' : 'single items'}
           </p>
         </div>
-        <Link href="/shop" className="text-link hidden sm:flex text-ink!">
+        <Link href="/shop" className="text-link text-ink!">
           <LuArrowLeft size={16} />
           Continue shopping
         </Link>
@@ -51,9 +54,9 @@ export default function CartView() {
             <div className="space-y-4">
               {lines.map((l) =>
                 l.kind === 'bundle' ? (
-                  <BundleCartItem key={l.id} line={l} />
+                  <BundleCartItem key={l.id} line={l} products={lineProducts[l.id] || products} />
                 ) : (
-                  <SingleCartItem key={l.id} line={l} />
+                  <SingleCartItem key={l.id} line={l} products={products} />
                 ),
               )}
             </div>
@@ -77,9 +80,9 @@ export default function CartView() {
           label="View all accessories"
         />
         <div className="grid md:grid-cols-3 gap-4">
-          {['p009', 'p006', 'p004'].map((id) => (
-            <ProductCard key={id} product={products.find((p) => p.id === id)!} horizontal />
-          ))}
+          {products.slice(0, 3).map((product) => (
+            <ProductCard key={product.id} product={product} horizontal />
+          ))}{' '}
         </div>
       </section>
     </div>

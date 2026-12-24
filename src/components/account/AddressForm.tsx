@@ -36,7 +36,7 @@ export default function AddressForm({
   return (
     <form onSubmit={submit} className="soft-panel p-5 sm:p-6">
       <h3>{address ? 'Edit your address' : 'Add a new address'}</h3>
-      <p className="muted text-xs mt-2 mb-5">
+      <p className="muted text-xs">
         Fill in your details to save a new delivery address.
       </p>
       <div className="grid sm:grid-cols-2 gap-4">

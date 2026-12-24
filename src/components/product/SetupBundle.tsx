@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { LuPlus, LuShoppingBag, LuArrowRight } from 'react-icons/lu';
 import { useRouter } from 'next/navigation';
 import type { Product } from '@/types';
-import { products } from '@/data/products';
 import { bundlePrice, BUNDLE_TIERS } from '@/lib/pricing';
 import { money } from '@/lib/money';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -11,17 +10,23 @@ import { StartBundle, AddBundleToCart } from '@/redux/actions/bundleActions';
 import { setCartDrawer } from '@/redux/slices/uiSlice';
 import Button from '../ui/Button';
 
-export default function SetupBundle({ product: p }: { product: Product }) {
+export default function SetupBundle({
+  product: p,
+  partner,
+}: {
+  product: Product;
+  partner: Product | null;
+}) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const loading = useAppSelector((s) => s.bundle.loading);
-  const partner = products.find((x) => x.id === (p.id === 'p002' ? 'p001' : 'p002')) ?? products[0];
+  if (!partner || !p.bundleEligible) return null;
   const items = [p, partner];
   const totals = bundlePrice(items);
   return (
     <section className="soft-panel gold-panel p-5 mt-7">
       <h3>Complete your setup</h3>
-      <p className="muted text-xs mt-1">Pair your essentials for a better everyday experience.</p>
+      <p className="muted text-xs">Pair your essentials for a better everyday experience.</p>
       <div className="grid lg:grid-cols-[1.8fr_1fr_.9fr] gap-5 items-center mt-5">
         <div className="flex items-center gap-3">
           {items.map((item, i) => (
@@ -75,7 +80,7 @@ export default function SetupBundle({ product: p }: { product: Product }) {
           <b className="text-[11px]">Build a bigger bundle & save more</b>
           <div className="space-y-1 my-3">
             {BUNDLE_TIERS.map((t) => (
-              <div className="flex justify-between text-[10px] pill w-full" key={t.count}>
+              <div className="pill w-full" key={t.count}>
                 <span>{t.count} products</span>
                 <b>{t.percent}%</b>
               </div>

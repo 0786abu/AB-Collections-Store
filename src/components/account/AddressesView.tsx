@@ -49,9 +49,9 @@ export default function AddressesView() {
                   </span>
                   {a.isDefault && <span className="pill tinted text-[9px]!">Default</span>}
                 </span>
-                <h3 className="text-lg! mt-2">{a.label}</h3>
+                <h3 className="text-lg!">{a.label}</h3>
                 <b className="text-xs mt-3 block">{a.name}</b>
-                <p className="muted text-xs leading-relaxed mt-1">
+                <p className="muted text-xs leading-relaxed">
                   {a.street}
                   <br />
                   {a.city}, {a.province}
@@ -119,7 +119,7 @@ export default function AddressesView() {
         )}
       </div>
       <Overlay title="Remove this address?" open={!!remove} onClose={() => setRemove(null)}>
-        <p className="muted text-sm mb-6">
+        <p className="muted text-sm">
           You can add another delivery address whenever you need it.
         </p>
         <div className="flex justify-end gap-3">

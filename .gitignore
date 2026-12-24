@@ -1,6 +1,12 @@
 node_modules/
 .next/
+.next-products-test/
 out/
 .env*.local
+.env
+data/uploads/
+data/redis-queue/
 *.tsbuildinfo
 .DS_Store
+
+.next-orders-test/

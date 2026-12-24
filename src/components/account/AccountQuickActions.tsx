@@ -22,7 +22,7 @@ export default function AccountQuickActions() {
           <s.icon className="gold-text" size={20} />
           <div>
             <b className="text-[10px]">{s.title}</b>
-            <p className="muted text-[9px] mt-1">{s.text}</p>
+            <p className="muted text-[9px]">{s.text}</p>
           </div>
         </Link>
       ))}

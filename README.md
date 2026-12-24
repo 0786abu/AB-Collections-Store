@@ -1,10 +1,10 @@
 # AB Collections
 
-Premium ecommerce frontend built from the 18 supplied page-design images. Branding is **AB Collections**, with the original white, graphite and champagne-gold palette, floating glass navbar and neumorphic controls.
+Premium ecommerce frontend with a Next.js authentication backend. Branding is **AB Collections**, with the original white, graphite and champagne-gold palette, floating glass navbar and neumorphic controls.
 
 ## Run locally
 
-Use Node.js 22 or 24 and npm.
+Use Node.js 24 LTS and npm. Configure `.env.local`, MongoDB, Redis and the email worker using [Authentication setup](docs/authentication.md).
 
 ```bash
 npm ci
@@ -22,10 +22,10 @@ npm start
 
 ## Stack
 
-- Next.js **16.4.0**, App Router and TypeScript.
+- Next.js **16.4.5**, App Router and TypeScript.
 - React **19.3.0**, Tailwind CSS **4.3.3**, react-icons.
 - Redux Toolkit **2.13.0**, react-redux, react-hot-toast.
-- Axios client prepared for your later API integration.
+- Same-origin Axios authentication API integration; MongoDB/Mongoose, JWT, bcrypt, Redis and BullMQ.
 - Manrope variable font packaged through npm; no remote font request is needed.
 
 `package-lock.json` locks the tested dependency versions. The package contains source and local assets; `node_modules`, build output and runtime data are excluded.
@@ -95,13 +95,13 @@ The reference charging bundle is **Rs. 3,250.90**. The three-product builder is 
 
 ## Static behavior
 
-This is the complete **frontend**, with static data and device-local persistence as requested. It contains no store backend or live payment, email, courier or inventory integration.
+Authentication uses a real backend, including email-verified signup, login/logout, password recovery/change and profile APIs. Products and the Categories & brands catalog use database-backed APIs with Redis caching. Cart, coupons, saved addresses, checkout and user/admin orders now use database-backed APIs. Other unconverted admin operations retain their demonstration flows. See [Checkout setup](docs/checkout-setup.md) for MongoDB transactions and Stripe test keys. See docs/products.md for catalog migration and API details.
 
-Cart, wishlist, draft bundles, bundle editing, addresses, profile, notification preferences, submitted reviews and placed orders persist in the browser. Contact submissions, selected attachments and newsletter interests are saved locally. Refreshing an edited bundle keeps its edit context.
+Wishlist, draft bundles, bundle editing, notification preferences and submitted reviews persist in the browser. Cart, saved addresses and orders are stored in MongoDB and loaded through authenticated APIs. Profile data is loaded from the backend. Only name/email/avatar are saved as an authentication display summary; JWTs stay in HttpOnly cookies. Contact submissions, selected attachments and newsletter interests are saved locally.
 
-The account starts with clearly labelled sample data: Ali Raza, two example addresses, three example orders and six saved products. The bag starts empty. Sign-in/register validate their forms and create local account state; passwords are not persisted or authenticated against a server. Recovery and password-change forms are prepared for API integration and do not send emails or change real passwords. Profile photos accept JPG/PNG/WebP up to 2 MB.
+Signup requires email OTP verification before a 30-day JWT session is issued. Passwords are hashed with bcrypt on the server. Logout revokes all devices; password reset revokes existing sessions. Signup/reset emails are sent by a separate worker. Account/admin/checkout routes are protected. New authenticated accounts do not receive seeded sample identities, addresses or orders. Profile photos accept JPG/PNG/WebP up to 2 MB, are re-encoded on the server and uploaded to Cloudinary without Multer. See [Authentication architecture and setup](docs/authentication.md).
 
-Shipment milestones are sample data or an order’s recorded local state. They do not pretend to be live carrier updates. Checkout records a payment preference without collecting a payment. Standard/express/collection charges are editable demo settings.
+Shipment milestones come from saved order status changes; carrier tracking is not integrated. Checkout supports COD and embedded Stripe test payments with verified webhooks. Standard/Express/Collection shipping is fixed at Rs250/Rs450/free on the server.
 
 The first ten products reproduce the supplied design catalog. Forty additional accessories expand it to 50 products. Each product has **five distinct WebP files**, and all website photography is local. Generated product photos are concept photography; manufacturer product-gallery sources are recorded in `docs/asset-manifest.json`. The extended PKR prices are static demonstration values.
 
@@ -110,15 +110,8 @@ The first ten products reproduce the supplied design catalog. Forty additional a
 ```bash
 npm run typecheck
 npm test
-npm run check-assets
 npm run format:check
 npm run build
-```
-
-The asset check uses Python 3. Installing Pillow is optional for full image decoding:
-
-```bash
-python3 -m pip install Pillow
 ```
 
 The 18 tests cover coupon exclusions, mixed-cart totals, all bundle tiers, the five-product limit, editing grouped bundles, quantities, order snapshots, address defaults, filtering and safe reload behavior. Production compilation and prerendering were checked. A browser screenshot comparison was not performed; no pixel-for-pixel browser verification is claimed.

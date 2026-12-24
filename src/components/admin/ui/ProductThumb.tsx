@@ -1,13 +1,13 @@
-import Image from "next/image";
-import { LuPackage } from "react-icons/lu";
-import { cx } from "../lib/utils";
+import Image from 'next/image';
+import { LuPackage } from 'react-icons/lu';
+import { cx } from '../lib/utils';
 
 export default function ProductThumb({
   src,
-  name = "",
+  name = '',
   className,
   cover = false,
-  sizes = "(max-width:767px) 40vw, 300px",
+  sizes = '(max-width:767px) 40vw, 300px',
 }: {
   src?: string;
   name?: string;
@@ -16,12 +16,7 @@ export default function ProductThumb({
   sizes?: string;
 }) {
   return (
-    <div
-      className={cx(
-        "relative size-12 shrink-0 overflow-hidden rounded-[12px]",
-        className,
-      )}
-    >
+    <div className={cx('relative size-12 shrink-0 overflow-hidden rounded-[12px]', className)}>
       {src ? (
         <Image
           src={src}
@@ -29,11 +24,8 @@ export default function ProductThumb({
           fill
           quality={90}
           sizes={sizes}
-          unoptimized={src.startsWith("data:")}
-          className={cx(
-            "object-center",
-            cover ? "object-cover" : "object-contain",
-          )}
+          unoptimized={src.startsWith('data:') || src.startsWith('blob:')}
+          className={cx('object-center', cover ? 'object-cover' : 'object-contain')}
         />
       ) : (
         <LuPackage

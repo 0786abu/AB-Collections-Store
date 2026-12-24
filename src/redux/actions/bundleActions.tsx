@@ -1,21 +1,21 @@
+import { SaveCartBundle } from './cartActions';
+import type { Product } from '@/types';
 import toast from 'react-hot-toast';
 import type { AppThunk } from '../store';
 import { products } from '@/data/products';
-import { validateBundle, bundlePercent } from '@/lib/pricing';
-import { errorMessage, staticRequest } from '@/lib/static-request';
+
 import {
   setBundleSelection,
   toggleBundleProduct,
   setEditingBundle,
   setBundleLoading,
-  setBundleError,
   resetBundle,
 } from '../slices/bundleSlice';
-import { addCartLine, replaceCartLine } from '../slices/cartSlice';
+
 export const ToggleBundleItem =
-  (id: string): AppThunk =>
+  (id: string, product?: Product): AppThunk =>
   (dispatch, getState) => {
-    const p = products.find((p) => p.id === id);
+    const p = product?.id === id ? product : products.find((p) => p.id === id);
     if (!p?.bundleEligible || p.stock === 0) {
       toast.error('This item is not available for a bundle.');
       return;
@@ -42,39 +42,24 @@ export const EditBundle =
     dispatch(setEditingBundle(id));
   };
 export const AddBundleToCart =
-  (requestedQuantity?: number): AppThunk<Promise<boolean>> =>
+  (
+    requestedQuantity?: number,
+    _availableProducts: Product[] = products,
+  ): AppThunk<Promise<boolean>> =>
   async (dispatch, getState) => {
-    dispatch(setBundleLoading());
+    dispatch(setBundleLoading(true));
     try {
       const { selectedIds, editingId } = getState().bundle;
-      validateBundle(selectedIds, products);
-      const old = getState().cart.lines.find((x) => x.id === editingId);
-      const quantity = old?.quantity ?? requestedQuantity ?? 1;
-      if (
-        !Number.isInteger(quantity) ||
-        quantity < 1 ||
-        selectedIds.some((id) => quantity > (products.find((p) => p.id === id)?.stock ?? 0))
-      )
-        throw new Error('Requested bundle quantity is unavailable.');
-      const line = await staticRequest({
-        id: editingId ?? `bundle-${crypto.randomUUID()}`,
-        kind: 'bundle' as const,
-        productIds: [...selectedIds],
-        quantity,
-        name: 'Your essentials bundle',
-      });
-      if (editingId) dispatch(replaceCartLine(line));
-      else dispatch(addCartLine(line));
-      toast.success(
-        `${editingId ? 'Bundle updated' : 'Bundle added'} · ${bundlePercent(selectedIds.length)}% saved`,
+      const old = getState().cart.lines.find((line) => line.id === editingId);
+      const result = await dispatch(
+        SaveCartBundle(
+          selectedIds,
+          old?.quantity ?? requestedQuantity ?? 1,
+          editingId ?? undefined,
+        ),
       );
-      dispatch(resetBundle());
-      return true;
-    } catch (error) {
-      const message = errorMessage(error);
-      toast.error(message);
-      dispatch(setBundleError(message));
-      return false;
+      if (result) dispatch(resetBundle());
+      return result;
     } finally {
       dispatch(setBundleLoading(false));
     }

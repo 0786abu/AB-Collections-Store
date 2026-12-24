@@ -1,12 +1,19 @@
 'use client';
 import Image from 'next/image';
 import { LuPlus, LuX } from 'react-icons/lu';
-import { products } from '@/data/products';
+import { products as demoProducts } from '@/data/products';
+import type { Product } from '@/types';
 import { money } from '@/lib/money';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { ToggleBundleItem } from '@/redux/actions/bundleActions';
 import IconButton from '../ui/IconButton';
-export default function BundleSlots({ onAdd }: { onAdd: () => void }) {
+export default function BundleSlots({
+  onAdd,
+  products = demoProducts,
+}: {
+  onAdd: () => void;
+  products?: Product[];
+}) {
   const ids = useAppSelector((s) => s.bundle.selectedIds);
   const dispatch = useAppDispatch();
   return (
@@ -22,7 +29,7 @@ export default function BundleSlots({ onAdd }: { onAdd: () => void }) {
                   <IconButton
                     label={`Remove ${p.name} from bundle`}
                     small
-                    onClick={() => dispatch(ToggleBundleItem(p.id))}
+                    onClick={() => dispatch(ToggleBundleItem(p.id, p))}
                   >
                     <LuX size={15} />
                   </IconButton>

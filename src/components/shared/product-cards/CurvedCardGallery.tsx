@@ -167,11 +167,7 @@ export default function CurvedCardGallery({
     >
       {/* Curved image surface */}
       <div
-        className="
-          absolute inset-0 overflow-hidden
-          rounded-bl-[7cqw] rounded-br-[34cqw]
-          bg-[#f3f0ea]
-        "
+        className="absolute inset-0 overflow-hidden rounded-bl-[7cqw] rounded-br-[34cqw] bg-[#f3f0ea]"
       >
         {/* Native horizontal slider */}
         <div
@@ -213,15 +209,7 @@ export default function CurvedCardGallery({
               event.stopPropagation();
             }
           }}
-          className="
-            absolute inset-x-[3%] bottom-[10%] top-[13%]
-            flex overflow-x-auto overflow-y-hidden
-            snap-x snap-mandatory overscroll-x-contain
-            select-none cursor-grab active:cursor-grabbing
-            [touch-action:pan-x_pan-y_pinch-zoom]
-            [scrollbar-width:none]
-            [&::-webkit-scrollbar]:hidden
-          "
+          className="absolute inset-x-[3%] bottom-[10%] top-[13%] flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain select-none cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y_pinch-zoom] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {p.images.map((src, index) => (
             <Link
@@ -230,21 +218,11 @@ export default function CurvedCardGallery({
               prefetch={false}
               draggable={false}
               aria-label={`View ${p.name}, image ${index + 1}`}
-              className="
-                relative block h-full w-full shrink-0
-                snap-center
-                focus-visible:outline-2
-                focus-visible:outline-offset-[-4px]
-                focus-visible:outline-[#b38b4d]
-              "
+              className="relative block h-full w-full shrink-0 snap-center focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#b38b4d]"
             >
               <div className="absolute inset-0 grid place-items-center [container-type:size]">
   <div
-    className="
-      relative
-      h-[min(100cqw,100cqh)]
-      w-[min(100cqw,100cqh)]
-    "
+    className="relative h-[min(100cqw,100cqh)] w-[min(100cqw,100cqh)]"
     style={fade}
   >
     <Image
@@ -258,13 +236,7 @@ export default function CurvedCardGallery({
         (max-width:1023px) 30vw,
         320px
       "
-      className="
-        pointer-events-none
-        object-contain object-center
-        transition-transform duration-500
-        motion-safe:group-hover:scale-[1.035]
-        motion-reduce:transition-none
-      "
+      className="pointer-events-none object-contain object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.035] motion-reduce:transition-none"
     />
   </div>
 </div>
@@ -277,11 +249,7 @@ export default function CurvedCardGallery({
       <div
   role="group"
   aria-label="Choose product image"
-  className="
-    pointer-events-auto
-    absolute bottom-[3%] left-[44%] z-50
-    flex -translate-x-1/2 items-center
-  "
+  className="pointer-events-auto absolute bottom-[3%] left-[44%] z-50 flex -translate-x-1/2 items-center"
 >
   {p.images.map((src, index) => (
     <button
@@ -298,14 +266,7 @@ export default function CurvedCardGallery({
       }}
       aria-label={`Show ${p.name} image ${index + 1}`}
       aria-pressed={activeIndex === index}
-      className="
-        pointer-events-auto
-        grid h-8 w-[5.5cqw] min-w-5
-        cursor-pointer place-items-center rounded-full
-        focus-visible:outline-2
-        focus-visible:outline-offset-2
-        focus-visible:outline-[#b38b4d]
-      "
+      className="pointer-events-auto grid h-8 w-[5.5cqw] min-w-5 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b38b4d]"
     >
       <span
         className={`

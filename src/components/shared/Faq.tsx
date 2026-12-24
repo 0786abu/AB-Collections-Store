@@ -42,14 +42,7 @@ function FaqItem({
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="
-            flex min-h-[72px] w-full items-center
-            gap-3 rounded-[19px] px-4 py-4
-            text-left sm:gap-4 sm:px-6
-            focus-visible:outline-2
-            focus-visible:outline-offset-[-3px]
-            focus-visible:outline-[#b38b4d]
-          "
+          className="flex min-h-[72px] w-full items-center gap-3 rounded-[19px] px-4 py-4 text-left sm:gap-4 sm:px-6 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#b38b4d]"
         >
           <span
             aria-hidden="true"
@@ -128,19 +121,11 @@ function FaqItem({
           <div className="ml-7 sm:ml-9">
             <div
               aria-hidden="true"
-              className="
-                mb-4 h-px
-                bg-gradient-to-r
-                from-[#dfcfb5] to-transparent
-              "
+              className="mb-4 h-px bg-gradient-to-r from-[#dfcfb5] to-transparent"
             />
 
             <p
-              className="
-                m-0! max-w-3xl whitespace-pre-line
-                text-[12px] leading-[1.9]
-                text-[#817b70] sm:text-[13px]
-              "
+              className="m-0! max-w-3xl whitespace-pre-line text-[12px] leading-[1.9] text-[#817b70] sm:text-[13px]"
             >
               {item.answer}
             </p>

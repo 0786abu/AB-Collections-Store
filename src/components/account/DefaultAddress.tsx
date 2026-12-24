@@ -17,7 +17,7 @@ export default function DefaultAddress({ address }: { address?: Address }) {
           <div className="text-[11px]">
             <span className="pill tinted text-[9px]!">{address.label} · Default</span>
             <b className="block mt-2">{address.name}</b>
-            <p className="muted mt-1">
+            <p className="muted">
               {address.street}
               <br />
               {address.city}, {address.province}

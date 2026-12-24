@@ -53,7 +53,7 @@ export default function Footer() {
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c5a472]/60 to-transparent"
       />
 
-      <div className="container relative">
+      <div className="site-container relative">
         {/* Compact editorial introduction */}
         <div className="flex flex-col gap-6 border-b border-[#e4dfd5] py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10">
           <div>
@@ -62,7 +62,7 @@ export default function Footer() {
               Considered essentials
             </span>
 
-            <h2 className="text-[27px]! font-semibold! leading-[1.2]! tracking-[-0.04em] sm:text-[36px]!">
+            <h2 className="text-[27px]! font-semibold! leading-[1.2]! sm:text-[36px]!">
               Small upgrades.
               <span className="text-[#a27b42]"> Better everyday.</span>
             </h2>
@@ -89,7 +89,7 @@ export default function Footer() {
           <div className="min-w-0 lg:col-span-3">
             <Brand compact />
 
-            <p className="mt-5 max-w-[270px] text-[13px] leading-7 text-[#77776d]">
+            <p className="max-w-[270px] text-[13px] leading-7 text-[#77776d]">
               Everyday accessories, thoughtfully chosen to bring a little more
               ease to the way you charge, connect and carry.
             </p>
@@ -124,7 +124,7 @@ export default function Footer() {
           >
             {groups.map((group) => (
               <div key={group.title} className="min-w-0">
-                <h3 className="mb-4 text-[11px]! font-bold! tracking-wide text-[#45463e]">
+                <h3 className="text-[11px]! font-bold! text-[#45463e]">
                   {group.title}
                 </h3>
 
@@ -164,34 +164,7 @@ export default function Footer() {
               </div>
 
               <div
-                className="
-                  [&_h4]:text-[20px]!
-                  [&_h4]:font-semibold!
-                  [&_h4]:tracking-tight
-                  [&_p]:mt-2!
-                  [&_p]:text-xs!
-                  [&_p]:leading-6!
-                  [&_p]:text-[#77776d]!
-                  [&_form]:mt-5!
-                  [&_form]:min-w-0
-                  [&_form]:rounded-2xl!
-                  [&_form]:border-white/70!
-                  [&_form]:bg-[#f2f0eb]!
-                  [&_form]:p-2!
-                  [&_form]:pl-3!
-                  [&_form]:shadow-[inset_3px_3px_7px_#dedbd4,inset_-3px_-3px_7px_#ffffff]!
-                  [&_form:focus-within]:outline
-                  [&_form:focus-within]:outline-2
-                  [&_form:focus-within]:outline-offset-2
-                  [&_form:focus-within]:outline-[#b38b4d]
-                  [&_form>svg]:shrink-0
-                  [&_input]:w-full
-                  [&_input]:text-[11px]!
-                  [&_button]:h-10!
-                  [&_button]:w-10!
-                  [&_button]:shrink-0
-                  [&_button]:rounded-xl!
-                "
+                className="[&_h4]:text-[20px]! [&_h4]:font-semibold! [&_h4]:tracking-tight [&_p]:mt-2! [&_p]:text-xs! [&_p]:leading-6! [&_p]:text-[#77776d]! [&_form]:mt-5! [&_form]:min-w-0 [&_form]:rounded-2xl! [&_form]:border-white/70! [&_form]:bg-[#f2f0eb]! [&_form]:p-2! [&_form]:pl-3! [&_form]:shadow-[inset_3px_3px_7px_#dedbd4,inset_-3px_-3px_7px_#ffffff]! [&_form:focus-within]:outline [&_form:focus-within]:outline-2 [&_form:focus-within]:outline-offset-2 [&_form:focus-within]:outline-[#b38b4d] [&_form>svg]:shrink-0 [&_input]:w-full [&_input]:text-[11px]! [&_button]:h-10! [&_button]:w-10! [&_button]:shrink-0 [&_button]:rounded-xl!"
               >
                 <Newsletter />
               </div>

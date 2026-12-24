@@ -1,15 +1,12 @@
 'use client';
-import {
-  LuShoppingCart,
-  LuWallet,
-  LuClipboardList,
-  LuPackage,
-  LuStar,
-  LuArrowRight,
-} from 'react-icons/lu';
+import { useEffect } from 'react';
+import { GetDashboard } from '@/redux/admin/actions/dashboardActions';
+import { useAdminDispatch } from '@/redux/admin/hooks';
+
+import { LuShoppingCart, LuWallet, LuClipboardList, LuPackage, LuArrowRight } from 'react-icons/lu';
 import Link from 'next/link';
 import { useAdminSelector } from '@/redux/admin/hooks';
-import { availableStock, money, orderQuantity } from '../lib/utils';
+import { money } from '../lib/utils';
 import PageHeader from '../ui/PageHeader';
 import Button from '../ui/Button';
 import StatCard from '../ui/StatCard';
@@ -19,29 +16,23 @@ import ProductThumb from '../ui/ProductThumb';
 import OrderTable from '../orders/OrderTable';
 import SalesActivity from './SalesActivity';
 
-
-
 export default function DashboardOverview() {
-  const state = useAdminSelector((s) => s.admin);
-  const orders = state.orders;
-  const low = state.products.filter(
-    (p) => p.publication === 'Published' && availableStock(state, p) <= p.lowStock,
-  ).length;
-
-  const paid = orders
-    .filter((o) => o.paymentStatus === 'Paid' && o.status !== 'Cancelled')
-    .reduce((sum, o) => sum + o.total, 0).toFixed(0);
-
-  const tops = state.products
-    .map((p) => ({
-      p,
-      quantity: orders
-        .filter((o) => o.status === 'Delivered')
-        .reduce((sum, o) => sum + orderQuantity(o, p.id), 0),
-    }))
-    .sort((a, b) => b.quantity - a.quantity)
-    .slice(0, 3);
-
+  const dispatch = useAdminDispatch();
+  const { data, loading, error } = useAdminSelector((s) => s.dashboard);
+  useEffect(() => {
+    void dispatch(GetDashboard());
+  }, [dispatch]);
+  if (loading || !data)
+    return (
+      <Panel>
+        <p role={error ? 'alert' : 'status'}>{error || 'Loading dashboard…'}</p>
+        {error && <Button onClick={() => dispatch(GetDashboard())}>Try again</Button>}
+      </Panel>
+    );
+  const { stats, sales, orders } = data;
+  const low = stats.lowStock;
+  const paid = stats.paymentsReceived;
+  const tops = data.products.map((p) => ({ p }));
   return (
     <>
       <PageHeader
@@ -57,7 +48,7 @@ export default function DashboardOverview() {
       <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="Orders"
-          value={orders.length}
+          value={stats.totalOrders}
           icon={LuShoppingCart}
           caption="All orders in this workspace"
           href="/admin/orders"
@@ -71,7 +62,7 @@ export default function DashboardOverview() {
         />
         <StatCard
           label="Active orders"
-          value={orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status)).length}
+          value={stats.activeOrders}
           icon={LuClipboardList}
           caption="From confirmation to delivery"
           href="/admin/orders"
@@ -84,8 +75,25 @@ export default function DashboardOverview() {
           href="/admin/inventory"
         />
       </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard label="Items in cart" value={stats.cartItems} icon={LuShoppingCart} />
+        <StatCard label="Items in wishlist" value={stats.wishlistItems} icon={LuPackage} />
+        <StatCard
+          label="Total products"
+          value={stats.totalProducts}
+          icon={LuPackage}
+          href="/admin/products"
+        />
+        <StatCard
+          label="Active coupons"
+          value={stats.activeCoupons}
+          icon={LuWallet}
+          href="/admin/coupons"
+        />
+      </div>
       <div className="mb-5 grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <SalesActivity orders={orders} />
+        <SalesActivity data={sales} />
         <Panel>
           <h2 className={panelTitle}>Needs attention</h2>
           <div className="mt-4 space-y-3">
@@ -97,16 +105,10 @@ export default function DashboardOverview() {
                 icon: LuPackage,
               },
               {
-                title: 'New orders',
-                count: orders.filter((o) => o.status === 'Order placed').length,
+                title: 'Active orders',
+                count: stats.activeOrders,
                 href: '/admin/orders',
                 icon: LuShoppingCart,
-              },
-              {
-                title: 'Reviews awaiting approval',
-                count: state.reviews.filter((r) => r.status === 'Pending').length,
-                href: '/admin/reviews',
-                icon: LuStar,
               },
             ].map((a) => (
               <Link
@@ -133,7 +135,11 @@ export default function DashboardOverview() {
               View all orders →
             </Link>
           </div>
-          <OrderTable orders={orders.slice(0, 4)} compact />
+          {orders.length ? (
+            <OrderTable orders={orders} compact />
+          ) : (
+            <p className="py-8 text-center text-sm text-[#978a75]">No recent orders</p>
+          )}
         </Panel>
         <Panel>
           <div className="flex justify-between gap-2">
@@ -143,7 +149,7 @@ export default function DashboardOverview() {
             </Link>
           </div>
           <div className="mt-4 divide-y divide-[#eee7dc]">
-            {tops.map(({ p, quantity }, i) => (
+            {tops.map(({ p }, i) => (
               <Link
                 key={p.id}
                 href={`/admin/products/${p.id}`}
@@ -155,7 +161,7 @@ export default function DashboardOverview() {
                 <ProductThumb src={p.images[0]} name={p.name} />
                 <div className="min-w-0 flex-1">
                   <b className="line-clamp-2 block text-[11px] leading-5">{p.name}</b>
-                  <span className="text-[9px] text-[#9a9385]">{quantity} delivered units</span>
+                  <span className="text-[9px] text-[#9a9385]">Recently added</span>
                 </div>
                 <b className="text-[11px]">{money(p.price)}</b>
               </Link>

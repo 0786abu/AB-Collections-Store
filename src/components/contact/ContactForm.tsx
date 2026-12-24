@@ -64,7 +64,7 @@ export default function ContactForm({ reference = '' }: { reference?: string }) 
     <section className="contact-form">
       <span className="block w-12 h-0.5 bg-gold mb-5" />
       <h2 className="text-[36px]!">Send us a message.</h2>
-      <p className="muted text-sm mt-2">Choose a topic and tell us how we can help.</p>
+      <p className="muted text-sm">Choose a topic and tell us how we can help.</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 mb-7">
         {[
           { name: 'Product advice', icon: LuSmartphone },
@@ -178,11 +178,11 @@ export default function ContactForm({ reference = '' }: { reference?: string }) 
           <LuArrowRight size={18} />
         </Button>
         {sent ? (
-          <p className="gold-text text-xs text-center mt-4" role="status">
+          <p className="gold-text text-xs text-center" role="status">
             Your message is saved on this device. Thank you for sharing the details.
           </p>
         ) : (
-          <p className="muted text-[11px] text-center mt-4">
+          <p className="muted text-[11px] text-center">
             Share the details that will help us find the right answer.
           </p>
         )}

@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { LuArrowRight } from 'react-icons/lu';
 import { useAppSelector } from '@/redux/hooks';
-import { sampleUser } from '@/data/account';
 import OrderCard from './OrderCard';
 import DashboardStats from './DashboardStats';
 import AccountQuickActions from './AccountQuickActions';
@@ -10,15 +9,16 @@ import NextDelivery from './NextDelivery';
 import DefaultAddress from './DefaultAddress';
 import Breadcrumbs from '../ui/Breadcrumbs';
 export default function DashboardOverview() {
-  const { orders, addresses, wishlist } = useAppSelector((s) => s.account);
-  const user = useAppSelector((s) => s.auth.user ?? s.auth.sampleuser) ?? sampleUser;
+  const { orders, addresses } = useAppSelector((s) => s.account);
+  const wishlist = useAppSelector((s) => s.wishlist.ids);
+  const user = useAppSelector((s) => s.auth.user);
   const active = orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status));
   const address = addresses.find((a) => a.isDefault) ?? addresses[0];
   return (
     <>
       <Breadcrumbs items={[{ label: 'Account', href: '/account' }, { label: 'Overview' }]} />
       <div className="page-heading">
-        <h1 className="text-[38px]!">Welcome back, {user.displayName}.</h1>
+        <h1 className="text-[38px]!">Welcome back, {user?.name.split(' ')[0]}.</h1>
         <p>Your orders and essentials, all in one place.</p>
       </div>
       <DashboardStats orders={orders.length} active={active.length} saved={wishlist.length} />

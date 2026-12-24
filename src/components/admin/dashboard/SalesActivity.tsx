@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useId, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useId, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import {
   Area,
   AreaChart,
@@ -10,11 +10,10 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from "recharts";
-import { LuChartNoAxesCombined } from "react-icons/lu";
-import type { AdminOrder } from "../lib/types";
-import Panel, { panelTitle } from "../ui/Panel";
-import { money } from "../lib/utils";
+} from 'recharts';
+import { LuChartNoAxesCombined } from 'react-icons/lu';
+import Panel, { panelTitle } from '../ui/Panel';
+import { money } from '../lib/utils';
 
 type SalesPoint = {
   day: string;
@@ -30,33 +29,26 @@ type SalesTooltipProps = {
   }>;
 };
 
-const compactAmount = new Intl.NumberFormat("en", {
-  notation: "compact",
+const compactAmount = new Intl.NumberFormat('en', {
+  notation: 'compact',
   maximumFractionDigits: 1,
 });
 
-function SalesTooltip({
-  active,
-  payload,
-}: SalesTooltipProps) {
+function SalesTooltip({ active, payload }: SalesTooltipProps) {
   const point = payload?.[0]?.payload;
 
   if (!active || !point) return null;
 
-  const dateLabel = new Date(
-    `${point.day}T00:00:00Z`,
-  ).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
+  const dateLabel = new Date(`${point.day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
   });
 
   return (
     <div className="min-w-[165px] rounded-[16px] border border-[#eadcc3] bg-white/95 p-3 shadow-[6px_8px_24px_#8b714e16,-3px_-3px_12px_#ffffff] backdrop-blur-lg">
-      <p className="text-[10px] font-medium text-[#9c8c71]">
-        {dateLabel}
-      </p>
+      <p className="text-[10px] font-medium text-[#9c8c71]">{dateLabel}</p>
 
       <div className="mt-2 flex items-center gap-2">
         <span className="size-2 shrink-0 rounded-full bg-[#b58a43] shadow-[0_0_0_4px_#f5ecdb]" />
@@ -67,89 +59,33 @@ function SalesTooltip({
       </div>
 
       <div className="mt-3 border-t border-[#f0e8da] pt-2 text-[10px] text-[#a2947e]">
-        {point.count} paid{" "}
-        {point.count === 1 ? "order" : "orders"}
+        {point.count} paid {point.count === 1 ? 'order' : 'orders'}
       </div>
     </div>
   );
 }
 
-export default function SalesActivity({
-  orders,
-}: {
-  orders: AdminOrder[];
-}) {
+export default function SalesActivity({ data }: { data: SalesPoint[] }) {
   const id = useId();
-  const gradientId = `sales-fill-${id.replace(/:/g, "")}`;
+  const gradientId = `sales-fill-${id.replace(/:/g, '')}`;
   const reducedMotion = useReducedMotion();
 
   const [touchMode, setTouchMode] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia(
-      "(hover: none) and (pointer: coarse)",
-    );
+    const media = window.matchMedia('(hover: none) and (pointer: coarse)');
 
     const update = () => setTouchMode(media.matches);
 
     update();
-    media.addEventListener("change", update);
+    media.addEventListener('change', update);
 
-    return () => media.removeEventListener("change", update);
+    return () => media.removeEventListener('change', update);
   }, []);
 
-  const data = useMemo<SalesPoint[]>(() => {
-    const timestamps = orders
-      .map((order) => new Date(order.placedAt).getTime())
-      .filter(Number.isFinite);
+  const total = data.reduce((sum, point) => sum + point.amount, 0);
 
-    // Existing demo reference date.
-    const newest = Math.max(
-      ...timestamps,
-      new Date("2026-10-12T00:00:00Z").getTime(),
-    );
-
-    return Array.from({ length: 7 }, (_, index) => {
-      const day = new Date(
-        newest - (6 - index) * 86400000,
-      )
-        .toISOString()
-        .slice(0, 10);
-
-      const paidOrders = orders.filter(
-        (order) =>
-          order.placedAt.startsWith(day) &&
-          order.paymentStatus === "Paid" &&
-          order.status !== "Cancelled",
-      );
-
-      return {
-        day,
-        label: new Date(
-          `${day}T00:00:00Z`,
-        ).toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          timeZone: "UTC",
-        }),
-        amount: paidOrders.reduce(
-          (sum, order) => sum + order.total,
-          0,
-        ),
-        count: paidOrders.length,
-      };
-    });
-  }, [orders]);
-
-  const total = data.reduce(
-    (sum, point) => sum + point.amount,
-    0,
-  );
-
-  const paidCount = data.reduce(
-    (sum, point) => sum + point.count,
-    0,
-  );
+  const paidCount = data.reduce((sum, point) => sum + point.count, 0);
 
   const range = `${data[0].label} – ${data[data.length - 1].label}`;
 
@@ -160,14 +96,11 @@ export default function SalesActivity({
         <div>
           <h2 className={panelTitle}>Sales activity</h2>
 
-          <p className="mt-1 text-[10px] text-[#a09480]">
-            Collected payments · {range}
-          </p>
+          <p className="text-[10px] text-[#a09480]">Collected payments · {range}</p>
         </div>
 
         <span className="inline-flex items-center gap-2 rounded-full border border-[#eadfc9] bg-[#fbf6ec] px-3 py-1.5 text-[10px] font-medium text-[#a08049]">
-          <span className="size-1.5 rounded-full bg-[#b68c47]" />
-          7 days
+          <span className="size-1.5 rounded-full bg-[#b68c47]" />7 days
         </span>
       </div>
 
@@ -196,12 +129,7 @@ export default function SalesActivity({
           role="region"
           aria-label={`Collected payments from ${data[0].day} to ${data[data.length - 1].day}`}
         >
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-            minWidth={0}
-            debounce={80}
-          >
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={80}>
             <AreaChart
               data={data}
               accessibilityLayer
@@ -213,36 +141,14 @@ export default function SalesActivity({
               }}
             >
               <defs>
-                <linearGradient
-                  id={gradientId}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="#c6a269"
-                    stopOpacity={0.3}
-                  />
-                  <stop
-                    offset="65%"
-                    stopColor="#d9bf91"
-                    stopOpacity={0.12}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="#eadbc0"
-                    stopOpacity={0}
-                  />
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#c6a269" stopOpacity={0.3} />
+                  <stop offset="65%" stopColor="#d9bf91" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="#eadbc0" stopOpacity={0} />
                 </linearGradient>
               </defs>
 
-              <CartesianGrid
-                vertical={false}
-                stroke="#ece6dc"
-                strokeDasharray="3 5"
-              />
+              <CartesianGrid vertical={false} stroke="#ece6dc" strokeDasharray="3 5" />
 
               <XAxis
                 dataKey="label"
@@ -254,36 +160,34 @@ export default function SalesActivity({
                 interval="preserveStartEnd"
                 padding={{ left: 8, right: 8 }}
                 tick={{
-                  fill: "#a09583",
+                  fill: '#a09583',
                   fontSize: 10,
                 }}
               />
 
               <YAxis
-                domain={[0, "auto"]}
+                domain={[0, 'auto']}
                 axisLine={false}
                 tickLine={false}
                 tickCount={5}
                 width={44}
                 tickMargin={8}
-                tickFormatter={(value: number) =>
-                  compactAmount.format(value)
-                }
+                tickFormatter={(value: number) => compactAmount.format(value)}
                 tick={{
-                  fill: "#a09583",
+                  fill: '#a09583',
                   fontSize: 10,
                 }}
               />
 
               <Tooltip
                 content={<SalesTooltip />}
-                trigger={touchMode ? "click" : "hover"}
+                trigger={touchMode ? 'click' : 'hover'}
                 isAnimationActive={false}
                 offset={12}
                 cursor={{
-                  stroke: "#cfbd9a",
+                  stroke: '#cfbd9a',
                   strokeWidth: 1,
-                  strokeDasharray: "4 4",
+                  strokeDasharray: '4 4',
                 }}
               />
 
@@ -299,14 +203,14 @@ export default function SalesActivity({
                 fillOpacity={1}
                 dot={{
                   r: 3,
-                  fill: "#ffffff",
-                  stroke: "#b1873f",
+                  fill: '#ffffff',
+                  stroke: '#b1873f',
                   strokeWidth: 1.8,
                 }}
                 activeDot={{
                   r: 5,
-                  fill: "#b1873f",
-                  stroke: "#ffffff",
+                  fill: '#b1873f',
+                  stroke: '#ffffff',
                   strokeWidth: 3,
                 }}
                 isAnimationActive={!reducedMotion}
@@ -328,8 +232,7 @@ export default function SalesActivity({
           </p>
 
           <p className="max-w-xs text-[10px] leading-5 text-[#aa9d87]">
-            Paid orders will appear here. Cancelled orders
-            are excluded.
+            Paid orders will appear here. Cancelled orders are excluded.
           </p>
         </div>
       )}
@@ -339,14 +242,13 @@ export default function SalesActivity({
         <span className="text-[10px] leading-5 text-[#a09480]">
           {paidCount > 0
             ? touchMode
-              ? "Tap a day to see its total."
-              : "Hover a day to see its total."
-            : "Grouped by order date."}
+              ? 'Tap a day to see its total.'
+              : 'Hover a day to see its total.'
+            : 'Grouped by order date.'}
         </span>
 
         <span className="rounded-full bg-[#faf4e8] px-2.5 py-1 text-[9px] font-medium text-[#a08049]">
-          {paidCount} paid{" "}
-          {paidCount === 1 ? "order" : "orders"}
+          {paidCount} paid {paidCount === 1 ? 'order' : 'orders'}
         </span>
       </div>
     </Panel>

@@ -27,7 +27,7 @@ export default function BundleBanner({
           <br />
           <span className="gold-text">{subtitle}</span>
         </h2>
-        <p className="muted text-xs mt-2">
+        <p className="muted text-xs">
           Pick 2–5 eligible products. Your savings grow with every pick.
         </p>
         {tiers && (

@@ -1,15 +1,17 @@
-"use client";
-import { useRef, useState } from "react";
-import toast from "react-hot-toast";
-import { useAdminDispatch, useAdminSelector } from "@/redux/admin/hooks";
-import { SaveCategory } from "@/redux/admin/actions/adminActions";
-import type { AdminCategory } from "../lib/types";
-import { imageToWebp, slugify } from "../lib/utils";
-import Modal from "../ui/Modal";
-import { Field, Toggle } from "../ui/Fields";
-import Button from "../ui/Button";
-import ProductThumb from "../ui/ProductThumb";
-import ProductPicker from "../ui/ProductPicker";
+'use client';
+import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
+import toast from 'react-hot-toast';
+import { useAdminDispatch, useAdminSelector } from '@/redux/admin/hooks';
+import {
+  CreateCatalogItem,
+  UpdateCatalogItem,
+  DeleteCatalogItem,
+} from '@/redux/admin/actions/catalogActions';
+import type { AdminCategory } from '../lib/types';
+import Modal from '../ui/Modal';
+import { Field } from '../ui/Fields';
+import Button from '../ui/Button';
+import ProductThumb from '../ui/ProductThumb';
 export default function CategoryEditor({
   category,
   onClose,
@@ -18,98 +20,88 @@ export default function CategoryEditor({
   onClose: () => void;
 }) {
   const dispatch = useAdminDispatch();
-  const state = useAdminSelector((s) => s.admin);
-  const [form, setForm] = useState(category);
-  const [pick, setPick] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const pending = useAdminSelector((state) => state.admin.pending.catalogWrite);
+  const [name, setName] = useState(category.name);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState(category.image);
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  function handleImage(event: ChangeEvent<HTMLInputElement>) {
+    const image = event.target.files?.[0];
+    if (!image) return;
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(image.type) ||
+      image.size > 5 * 1024 * 1024
+    ) {
+      toast.error('Choose a JPG, PNG or WebP image up to 5 MB.');
+      return;
+    }
+    setFile(image);
+  }
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = { ...category, name, type: 'category' as const };
+    const saved = await dispatch(
+      category.id ? UpdateCatalogItem(value, file) : CreateCatalogItem(value, file),
+    );
+    if (saved) onClose();
+  }
+  async function handleDelete() {
+    if (
+      !window.confirm('Delete this category? Categories containing products must be emptied first.')
+    )
+      return;
+    if (await dispatch(DeleteCatalogItem({ ...category, type: 'category' }))) onClose();
+  }
   return (
-    <>
-      <Modal
-        open
-        onClose={onClose}
-        title={category.id ? "Edit category" : "Add category"}
-      >
-        <div className="space-y-4">
-          <Field
-            label="Category name"
-            required
-            value={form.name}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                name: e.target.value,
-                slug: category.id ? form.slug : slugify(e.target.value),
-              })
-            }
+    <Modal
+      open
+      onClose={() => {
+        if (!pending) onClose();
+      }}
+      title={category.id ? 'Edit category' : 'Add category'}
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <Field
+          label="Category name"
+          required
+          maxLength={60}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          disabled={pending}
+        />
+        <ProductThumb src={preview} name={name} className="h-40 w-full" />
+        <label className="block text-xs">
+          Category image
+          <input
+            aria-label="Category image"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            required={!category.id}
+            disabled={pending}
+            onChange={handleImage}
+            className="mt-2 block w-full text-xs"
           />
-          <Field
-            label="Slug"
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-          />
-          <ProductThumb src={form.image} className="h-40 w-full" />
-          <div className="flex flex-wrap gap-2">
-            <Button small onClick={() => setPick(true)}>
-              Choose product image
-            </Button>
-            <Button
-              small
-              loading={uploading}
-              onClick={() => input.current?.click()}
-            >
-              Upload image
-            </Button>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              ref={input}
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                setUploading(true);
-                try {
-                  const image = await imageToWebp(file);
-                  setForm((f) => ({ ...f, image }));
-                } catch (error) {
-                  toast.error(
-                    error instanceof Error
-                      ? error.message
-                      : "Image upload failed.",
-                  );
-                } finally {
-                  setUploading(false);
-                }
-              }}
-            />
-          </div>
-          <Toggle
-            label="Published"
-            checked={form.active}
-            onChange={(active) => setForm({ ...form, active })}
-          />
-          <Button
-            variant="gold"
-            loading={state.pending.category}
-            onClick={async () => {
-              if (await dispatch(SaveCategory(form))) onClose();
-            }}
-          >
+        </label>
+        <p className="text-xs text-[#988c7b]">
+          Renaming updates linked products and shop filters automatically. Move linked products
+          before deleting a category.
+        </p>
+        <div className="flex gap-3">
+          <Button type="submit" variant="gold" loading={pending}>
             Save category
           </Button>
+          {category.id && (
+            <Button variant="danger" onClick={handleDelete} disabled={pending}>
+              Delete category
+            </Button>
+          )}
         </div>
-      </Modal>
-      <ProductPicker
-        open={pick}
-        onClose={() => setPick(false)}
-        onSelect={(id) =>
-          setForm({
-            ...form,
-            image: state.products.find((p) => p.id === id)?.images[0] ?? "",
-          })
-        }
-      />
-    </>
+      </form>
+    </Modal>
   );
 }

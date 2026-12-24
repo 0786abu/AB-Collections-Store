@@ -14,14 +14,14 @@ export default function ProductPreview({
 }) {
   return (
     <Panel>
-      <h2 className={`${panelTitle} mb-4`}>Product preview</h2>
+      <h2 className={`${panelTitle} `}>Product preview</h2>
       <ProductThumb
         src={p.images[0]}
         name={p.name}
         className="h-56 w-full rounded-[17px]"
       />
-      <p className="mt-4 text-[10px] text-[#9a8e7d]">{p.brand || "Brand"}</p>
-      <h3 className="mt-1 text-[20px]! font-bold! leading-7! tracking-tight!">
+      <p className="text-[10px] text-[#9a8e7d]">{p.brand || "Brand"}</p>
+      <h3 className="text-[20px]! font-bold! leading-7! tracking-tight!">
         {p.name || "Your next essential"}
       </h3>
       <div className="my-3 flex flex-wrap items-center gap-2">

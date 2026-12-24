@@ -1,11 +1,10 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { Address, Order, Review } from '@/types';
+import type { Address, Order } from '@/types';
 const initialState = {
   addresses: [] as Address[],
   orders: [] as Order[],
-  wishlist: ['p001', 'p002', 'p005', 'p006', 'p003', 'p004'] as string[],
-  reviews: [] as Review[],
   loading: false,
+  checkoutLoading: false,
   error: null as string | null,
   notifications: { orders: true, offers: false },
 };
@@ -13,6 +12,7 @@ const accountSlice = createSlice({
   name: 'Account',
   initialState,
   reducers: {
+    resetAccount: () => ({ ...initialState }),
     setAddresses: (state, action: PayloadAction<Address[]>) => {
       state.addresses = action.payload;
     },
@@ -39,27 +39,17 @@ const accountSlice = createSlice({
     setOrders: (state, action: PayloadAction<Order[]>) => {
       state.orders = action.payload;
     },
+    upsertOrder: (state, action: PayloadAction<Order>) => {
+      const i = state.orders.findIndex((o) => o.id === action.payload.id);
+      if (i < 0) state.orders.unshift(action.payload);
+      else state.orders[i] = action.payload;
+    },
     addOrder: (state, action: PayloadAction<Order>) => {
       state.orders.unshift(action.payload);
     },
     cancelOrder: (state, action: PayloadAction<string>) => {
       const o = state.orders.find((x) => x.id === action.payload);
       if (o && (o.status === 'Order placed' || o.status === 'Confirmed')) o.status = 'Cancelled';
-    },
-    setWishlist: (state, action: PayloadAction<string[]>) => {
-      state.wishlist = [...new Set(action.payload)];
-    },
-    toggleWishlist: (state, action: PayloadAction<string>) => {
-      const id = action.payload;
-      state.wishlist = state.wishlist.includes(id)
-        ? state.wishlist.filter((x) => x !== id)
-        : [id, ...state.wishlist];
-    },
-    setReviews: (state, action: PayloadAction<Review[]>) => {
-      state.reviews = action.payload;
-    },
-    addReview: (state, action: PayloadAction<Review>) => {
-      state.reviews.unshift(action.payload);
     },
     setNotifications: (
       state,
@@ -70,25 +60,27 @@ const accountSlice = createSlice({
     setAccountLoading: (state, action: PayloadAction<boolean | undefined>) => {
       state.loading = action.payload ?? true;
     },
+    setCheckoutLoading: (state, action: PayloadAction<boolean>) => {
+      state.checkoutLoading = action.payload;
+    },
     setAccountError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
     },
   },
 });
 export const {
+  resetAccount,
   setAddresses,
   upsertAddress,
   deleteAddress,
   makeDefaultAddress,
   setOrders,
   addOrder,
+  upsertOrder,
   cancelOrder,
-  setWishlist,
-  toggleWishlist,
-  setReviews,
-  addReview,
   setNotifications,
   setAccountLoading,
   setAccountError,
+  setCheckoutLoading,
 } = accountSlice.actions;
 export default accountSlice.reducer;

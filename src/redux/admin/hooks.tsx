@@ -1,5 +1,6 @@
-"use client";
-import { useDispatch, useSelector } from "react-redux";
-import type { AdminDispatch, AdminRootState } from "./store";
-export const useAdminDispatch = useDispatch.withTypes<AdminDispatch>();
-export const useAdminSelector = useSelector.withTypes<AdminRootState>();
+'use client';
+import { createDispatchHook, createSelectorHook } from 'react-redux';
+import { AdminReduxContext } from './context';
+import type { AdminDispatch, AdminRootState } from './store';
+export const useAdminDispatch = createDispatchHook(AdminReduxContext).withTypes<AdminDispatch>();
+export const useAdminSelector = createSelectorHook(AdminReduxContext).withTypes<AdminRootState>();

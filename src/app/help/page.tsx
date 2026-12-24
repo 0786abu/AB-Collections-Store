@@ -5,7 +5,7 @@ import { faqs } from '@/data/faq';
 export const metadata = { title: 'A little help' };
 export default function HelpPage() {
   return (
-    <div className="container">
+    <div className="site-container">
       <Breadcrumbs items={[{ label: 'Help & FAQs' }]} />
       <div className="max-w-[800px] mx-auto">
         <div className="page-heading">

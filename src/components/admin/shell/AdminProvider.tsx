@@ -1,12 +1,28 @@
-"use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Provider } from "react-redux";
-import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
-import toast from "react-hot-toast";
-import { makeAdminStore, type AdminStore } from "@/redux/admin/store";
-import { hydrateAdmin, setAdminReady } from "@/redux/admin/slices/adminSlice";
-import { isAdminSnapshot } from "@/redux/admin/persistence";
-const KEY = "ab_collections_admin_v1";
+'use client';
+import { GetCustomers } from '@/redux/admin/actions/customerActions';
+import { GetCoupons } from '@/redux/admin/actions/couponActions';
+import { GetAdminOrders } from '@/redux/admin/actions/orderActions';
+import { GetCatalog } from '@/redux/admin/actions/catalogActions';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Provider } from 'react-redux';
+import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
+import toast from 'react-hot-toast';
+import { makeAdminStore, type AdminStore } from '@/redux/admin/store';
+import { GetProducts } from '@/redux/admin/actions/productActions';
+import {
+  setCatalog,
+  setAdminOrders,
+  clearStockHistory,
+  setAdminCustomers,
+  setCustomerDetail,
+  setCoupons,
+  setAdminProducts,
+  hydrateAdmin,
+  setAdminReady,
+} from '@/redux/admin/slices/adminSlice';
+import { isAdminSnapshot } from '@/redux/admin/persistence';
+import { AdminReduxContext } from '@/redux/admin/context';
+const KEY = 'ab_collections_admin_v1';
 export default function AdminProvider({ children }: { children: ReactNode }) {
   const storeRef = useRef<AdminStore | null>(null);
   const [ready, setReady] = useState(false);
@@ -25,21 +41,45 @@ export default function AdminProvider({ children }: { children: ReactNode }) {
       /* A damaged demo snapshot is ignored; seed data remains available. */
     }
     store.dispatch(setAdminReady());
-    setReady(true);
+    store.dispatch(setAdminOrders([]));
+    store.dispatch(clearStockHistory());
+    store.dispatch(setAdminCustomers([]));
+    store.dispatch(setCustomerDetail(null));
+    store.dispatch(setCoupons([]));
+    store.dispatch(setAdminProducts([]));
+    store.dispatch(setCatalog({ categories: [], brands: [], attributes: [] }));
+    void Promise.all([
+      store.dispatch(GetProducts()),
+      store.dispatch(GetCatalog()),
+      store.dispatch(GetCoupons()),
+      store.dispatch(GetAdminOrders()),
+      store.dispatch(GetCustomers()),
+    ]).finally(() => setReady(true));
     const persist = () => {
       try {
-        const {
-          pending: _pending,
-          error: _error,
-          ...data
-        } = store.getState().admin;
-        localStorage.setItem(KEY, JSON.stringify({ version: 1, data }));
+        const { pending: _pending, error: _error, ...data } = store.getState().admin;
+        localStorage.setItem(
+          KEY,
+          JSON.stringify({
+            version: 1,
+            data: {
+              ...data,
+              products: [],
+              partners: [],
+              categories: [],
+              brands: [],
+              attributes: [],
+              coupons: [],
+              orders: [],
+              adjustments: [],
+              customers: [],
+              customerDetail: null,
+            },
+          }),
+        );
       } catch {
         if (!storageError) {
-          toast(
-            "Changes are saved for this session. Browser storage is full.",
-            { icon: "ℹ️" },
-          );
+          toast('Changes are saved for this session. Browser storage is full.', { icon: 'ℹ️' });
           storageError = true;
         }
       }
@@ -55,7 +95,7 @@ export default function AdminProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <Provider store={storeRef.current}>
+    <Provider store={storeRef.current} context={AdminReduxContext}>
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation} strict>
           {ready ? (
@@ -63,12 +103,8 @@ export default function AdminProvider({ children }: { children: ReactNode }) {
           ) : (
             <div className="grid min-h-screen place-items-center bg-[#fffdfa] text-center">
               <div>
-                <span className="block font-serif text-5xl text-[#a87a31]">
-                  AB
-                </span>
-                <p className="mt-4 text-xs text-[#9c8b70]">
-                  Opening your admin workspace…
-                </p>
+                <span className="block font-serif text-5xl text-[#a87a31]">AB</span>
+                <p className="text-xs text-[#9c8b70]">Opening your admin workspace…</p>
               </div>
             </div>
           )}

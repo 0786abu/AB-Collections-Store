@@ -18,7 +18,7 @@ export default function ShipmentTimeline({ order: o }: { order: Order }) {
   return (
     <section className="summary">
       <h3>Your order journey</h3>
-      <p className="muted text-xs mt-1 mb-5">
+      <p className="muted text-xs">
         {cancelled ? 'This order has been cancelled.' : 'Updates on your shipment.'}
       </p>
       <div className="timeline">
@@ -90,7 +90,7 @@ export default function ShipmentTimeline({ order: o }: { order: Order }) {
                   <Icon size={25} className={active ? 'gold-text' : ''} />
                   <div>
                     <b className="text-xs">{m.label}</b>
-                    <p className="muted text-[10px] mt-1">
+                    <p className="muted text-[10px]">
                       {
                         [
                           'Your order has been received.',
@@ -109,7 +109,7 @@ export default function ShipmentTimeline({ order: o }: { order: Order }) {
         })}
       </div>
       <div className="soft-panel p-4 mt-3 text-center">
-        <p className="text-[10px] mb-3">Tracking: {o.tracking}</p>
+        <p className="text-[10px]">Tracking: {o.tracking}</p>
         <Button variant="gold" className="w-full" size="small" onClick={() => setTracking(true)}>
           <LuMapPin size={16} />
           Track shipment
@@ -119,10 +119,10 @@ export default function ShipmentTimeline({ order: o }: { order: Order }) {
         <div className="soft-panel gold-panel p-5">
           <p className="muted text-xs">Tracking reference</p>
           <b className="block text-lg gold-text mt-1">{o.tracking}</b>
-          <p className="text-sm mt-4">
+          <p className="text-sm">
             <b>Current status:</b> {o.status}
           </p>
-          <p className="muted text-xs mt-3">
+          <p className="muted text-xs">
             {o.isSample
               ? 'This is a sample shipment for the account design.'
               : 'The carrier tracking service will provide delivery updates once connected.'}

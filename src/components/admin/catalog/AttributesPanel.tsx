@@ -1,65 +1,103 @@
-"use client";
-import { useState } from "react";
-import { LuPlus, LuX } from "react-icons/lu";
-import { useAdminDispatch, useAdminSelector } from "@/redux/admin/hooks";
-import { SaveAttributes } from "@/redux/admin/actions/adminActions";
-import Panel, { panelTitle } from "../ui/Panel";
-import Button from "../ui/Button";
-import { Field } from "../ui/Fields";
-import { Badge } from "../ui/Badge";
+'use client';
+import { useState, type FormEvent } from 'react';
+import { LuPlus, LuPencil, LuX } from 'react-icons/lu';
+import { useAdminDispatch, useAdminSelector } from '@/redux/admin/hooks';
+import {
+  CreateCatalogItem,
+  UpdateCatalogItem,
+  DeleteCatalogItem,
+} from '@/redux/admin/actions/catalogActions';
+import type { AdminCatalogItem } from '../lib/types';
+import Panel, { panelTitle } from '../ui/Panel';
+import Button from '../ui/Button';
+import { Field } from '../ui/Fields';
+import { Badge } from '../ui/Badge';
+import Modal from '../ui/Modal';
 export default function AttributesPanel() {
-  const state = useAdminSelector((s) => s.admin);
+  const state = useAdminSelector((state) => state.admin);
   const dispatch = useAdminDispatch();
-  const [attributes, setAttributes] = useState(state.attributes);
-  const [value, setValue] = useState("");
+  const [name, setName] = useState('');
+  const [edit, setEdit] = useState<AdminCatalogItem | null>(null);
+  const pending = state.pending.catalogWrite;
+  async function handleAdd(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (await dispatch(CreateCatalogItem({ id: '', name, type: 'attribute' }))) setName('');
+  }
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (edit && (await dispatch(UpdateCatalogItem(edit)))) setEdit(null);
+  }
+  async function handleDelete(item: AdminCatalogItem) {
+    if (!window.confirm('Delete this attribute? Remove it from linked products first.')) return;
+    await dispatch(DeleteCatalogItem(item));
+  }
   return (
     <Panel>
       <h2 className={panelTitle}>Filter attributes</h2>
-      <p className="mt-2 text-[12px] leading-6 text-[#968a78]">
+      <p className="text-[12px] leading-6 text-[#968a78]">
         Keep connector and feature labels consistent across your products.
       </p>
       <div className="my-5 flex flex-wrap gap-3">
-        {attributes.map((a) => (
-          <Badge key={a} className="px-3 py-2">
-            {a}
+        {state.attributes.map((item) => (
+          <Badge key={item.id} className="px-3 py-2">
+            {item.name}
             <button
-              aria-label={`Remove ${a}`}
               type="button"
-              onClick={() => setAttributes(attributes.filter((v) => v !== a))}
+              aria-label={'Edit ' + item.name}
+              disabled={pending}
+              onClick={() => setEdit(item)}
+            >
+              <LuPencil size={12} />
+            </button>
+            <button
+              type="button"
+              aria-label={'Delete ' + item.name}
+              disabled={pending}
+              onClick={() => void handleDelete(item)}
             >
               <LuX size={12} />
             </button>
           </Badge>
         ))}
       </div>
-      <div className="flex flex-wrap gap-3">
+      <form onSubmit={handleAdd} className="flex flex-wrap gap-3">
         <Field
           label="New attribute"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
+          required
+          maxLength={60}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          disabled={pending}
           placeholder="USB-C, Lightning..."
         />
-        <Button
-          className="self-end"
-          onClick={() => {
-            if (value.trim()) {
-              setAttributes(Array.from(new Set([...attributes, value.trim()])));
-              setValue("");
-            }
-          }}
-        >
+        <Button type="submit" variant="gold" className="self-end" loading={pending}>
           <LuPlus size={14} />
-          Add
+          Add attribute
         </Button>
-      </div>
-      <Button
-        variant="gold"
-        className="mt-5"
-        loading={state.pending.attributes}
-        onClick={() => dispatch(SaveAttributes(attributes))}
-      >
-        Save attributes
-      </Button>
+      </form>
+      {edit && (
+        <Modal
+          open
+          onClose={() => {
+            if (!pending) setEdit(null);
+          }}
+          title="Edit attribute"
+        >
+          <form onSubmit={handleSave} className="space-y-4">
+            <Field
+              label="Attribute name"
+              required
+              maxLength={60}
+              value={edit.name}
+              onChange={(event) => setEdit({ ...edit, name: event.target.value })}
+              disabled={pending}
+            />
+            <Button type="submit" variant="gold" loading={pending}>
+              Save attribute
+            </Button>
+          </form>
+        </Modal>
+      )}
     </Panel>
   );
 }

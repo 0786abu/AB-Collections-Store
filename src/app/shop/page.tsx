@@ -1,16 +1,16 @@
 import ShopView from '@/components/shop/ShopView';
+import { notFound } from 'next/navigation';
+import { type ShopSearchParams } from '@/components/shop/shopFilters';
+import { getCachedShopProducts } from '@/backend/products';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Shop' };
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<ShopSearchParams>;
 }) {
-  const params = await searchParams;
-  return (
-    <ShopView
-      category={typeof params.category === 'string' ? params.category : 'All'}
-      collection={typeof params.collection === 'string' ? params.collection : ''}
-      deals={params.deals === 'true'}
-    />
-  );
+  const selection = await getCachedShopProducts([], await searchParams);
+  if (!selection) notFound();
+  return <ShopView {...selection} />;
 }

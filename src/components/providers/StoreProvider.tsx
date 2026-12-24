@@ -1,20 +1,30 @@
 'use client';
+import CartSession from '@/components/cart/CartSession';
 import { useEffect, useRef } from 'react';
 import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
-import { makeStore, type AppStore } from '@/redux/store';
+import { makeStore, type AppStore, type RootState } from '@/redux/store';
 import { hydrateStore } from '@/redux/persistence';
 import { products } from '@/data/products';
 import { setProducts } from '@/redux/slices/catalogSlice';
+import AuthSession from '@/components/auth/AuthSession';
 export default function StoreProvider({ children }: { children: React.ReactNode }) {
   const storeRef = useRef<AppStore | null>(null);
+  const serverState = useRef<RootState | undefined>(undefined);
   if (!storeRef.current) {
     storeRef.current = makeStore();
     storeRef.current.dispatch(setProducts(products));
+    serverState.current = storeRef.current.getState();
   }
-  useEffect(() => hydrateStore(storeRef.current!), []);
+  useEffect(() => {
+    const unsubscribe = hydrateStore(storeRef.current!);
+
+    return unsubscribe;
+  }, []);
   return (
-    <Provider store={storeRef.current}>
+    <Provider store={storeRef.current} serverState={serverState.current}>
+      <AuthSession />
+      <CartSession />
       {children}
       <Toaster
         position="bottom-right"

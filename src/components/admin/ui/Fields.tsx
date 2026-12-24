@@ -29,7 +29,7 @@ export function Field({
         </label>
       )}
       <input {...props} id={id} className={cx(fieldClass, className)} />
-      {hint && <p className="mt-1.5 text-[10px] text-[#89887f]">{hint}</p>}
+      {hint && <p className="text-[10px] text-[#89887f]">{hint}</p>}
     </div>
   );
 }

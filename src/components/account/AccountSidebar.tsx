@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LuHouse, LuShoppingBag, LuMapPin, LuUserRound, LuHeart, LuLogOut } from 'react-icons/lu';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { LogoutUser } from '@/redux/actions/authActions';
-import { sampleUser } from '@/data/account';
 const links = [
   ['Overview', '/account', LuHouse],
   ['My orders', '/account/orders', LuShoppingBag],
@@ -17,7 +16,9 @@ export default function AccountSidebar() {
   const path = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const user = useAppSelector((s) => s.auth.user ?? s.auth.sampleuser) ?? sampleUser;
+  const user = useAppSelector((s) => s.auth.user);
+  const loading = useAppSelector((s) => s.auth.logoutloading);
+  if (!user) return null;
   return (
     <aside className="account-sidebar">
       <div className="account-user">
@@ -42,10 +43,8 @@ export default function AccountSidebar() {
           </span>
           <div>
             <b className="text-sm">{user.name}</b>
-            <p className="text-[10px] muted">
-              {user.id === 'sample-user' ? 'Sample account' : 'Your account'}
-            </p>
-        <p className="muted text-[10px] font-bold mt-2 truncate">{user.email}</p>
+            <p className="text-[10px] muted">Your account</p>
+            <p className="muted text-[10px] font-bold truncate">{user.email}</p>
           </div>
         </div>
       </div>
@@ -67,11 +66,12 @@ export default function AccountSidebar() {
       </nav>
       <div className="account-signout divider mt-9 pt-5">
         <button
-          className="text-xs flex gap-3 items-center pl-4"
+          className="flex gap-3 items-center pl-4"
+          disabled={loading}
           onClick={() => dispatch(LogoutUser(router))}
         >
           <LuLogOut size={20} />
-          Sign out
+          {loading ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
     </aside>

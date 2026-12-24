@@ -7,8 +7,10 @@ import Button from '../ui/Button';
 export default function ProfileDetailsForm() {
   const dispatch = useAppDispatch();
   const user = useCurrentUser();
-  const loading = useAppSelector((s) => s.auth.userloading);
+  const loading = useAppSelector((s) => s.auth.profileloading);
+  if (!user) return null;
   async function save(e: React.FormEvent<HTMLFormElement>) {
+    if (!user) return;
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     await dispatch(
@@ -26,7 +28,7 @@ export default function ProfileDetailsForm() {
   return (
     <form onSubmit={save} className="soft-panel p-5 sm:p-6">
       <h3 className="text-xl!">Personal details</h3>
-      <p className="muted text-xs mt-2 mb-5">
+      <p className="muted text-xs">
         The information we’ll use for your orders and communication.
       </p>
       <div className="grid sm:grid-cols-2 gap-4">
@@ -46,9 +48,10 @@ export default function ProfileDetailsForm() {
               className="field"
               name={f.name}
               type={f.type}
+              readOnly={f.name === 'email'}
               defaultValue={user[f.name as keyof typeof user]}
-              required
-              maxLength={100}
+              required={f.name === 'name' || f.name === 'email'}
+              maxLength={f.name === 'email' ? 254 : f.name === 'phone' ? 25 : 80}
             />
           </div>
         ))}
@@ -62,6 +65,7 @@ export default function ProfileDetailsForm() {
             name="province"
             defaultValue={user.province}
           >
+            <option value="">Select province</option>
             {[
               'Punjab',
               'Sindh',

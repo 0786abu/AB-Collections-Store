@@ -1,77 +1,131 @@
+import axios from 'axios';
 import toast from 'react-hot-toast';
-import type { AppThunk } from '../store';
+import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/static-request';
+import { AUTH_STORAGE_EVENT, removeUserSummary, saveUserSummary } from '@/lib/auth-storage';
 import type { UserProfile } from '@/types';
-import { sampleUser } from '@/data/account';
-import { errorMessage, staticRequest } from '@/lib/static-request';
+import type { Dispatch } from '@reduxjs/toolkit';
+import type { AppThunk } from '../store';
 import {
-  setUser,
-  setSampleUser,
-  setRegisterloading,
-  setUserLoading,
-  setLogoutLoading,
-  setUploadLoading,
+  clearAuth,
   setAuthError,
+  setSession,
+  setProfile,
+  setUserLoading,
+  setRegisterloading,
+  setVerifyLoading,
+  setResendLoading,
+  setLogoutLoading,
+  setProfileLoading,
+  setUploadLoading,
+  setPasswordLoading,
 } from '../slices/authSlice';
-type Router = { push: (path: string) => void };
+import { resetAccount } from '../slices/accountSlice';
+
+type Router = { push: (path: string) => void; refresh?: () => void };
+let sessionGeneration = 0;
+type SessionData = { user: UserProfile; expiresAt: number; message: string };
+function applySession(dispatch: Dispatch, data: SessionData, profile = false) {
+  dispatch(setSession({ user: saveUserSummary(data.user), expiresAt: data.expiresAt }));
+  if (profile) dispatch(setProfile(data.user));
+}
+function loginDestination() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (next && /^\/(account|admin|checkout|wishlist)(\/|\?|$)/.test(next) && !next.includes('\\'))
+    return next;
+  return '/account';
+}
+export const ExpireSession =
+  (notify = true): AppThunk =>
+  (dispatch, getState) => {
+    sessionGeneration += 1;
+    const hadSession = getState().auth.authenticated;
+    removeUserSummary();
+    dispatch(clearAuth());
+    dispatch(resetAccount());
+    if (notify && hadSession) toast.error('Your session has expired. Please sign in again.');
+  };
 export const RegisterUser =
-  (
-    user: { name: string; email: string; password: string },
-    onSuccess: () => void,
-    router: Router,
-  ): AppThunk<Promise<boolean>> =>
+  (values: { name: string; email: string; password: string }): AppThunk<Promise<boolean>> =>
   async (dispatch) => {
-    dispatch(setRegisterloading());
+    dispatch(setRegisterloading(true));
+    dispatch(setAuthError(null));
     try {
-      if (!user.name.trim() || !/^\S+@\S+\.\S+$/.test(user.email) || user.password.length < 8)
-        throw new Error('Enter a name, valid email and a password of at least 8 characters.');
-      const data = await staticRequest({
-        user: {
-          ...sampleUser,
-          id: crypto.randomUUID(),
-          name: user.name,
-          displayName: user.name.split(' ')[0],
-          email: user.email,
-        },
-        message: 'Your local account is ready',
-      });
-      dispatch(setUser(data.user));
-      dispatch(setSampleUser(data.user));
-      // Passwords are deliberately not persisted in this frontend-only application.
-      localStorage.setItem('ab_collections_user_email', JSON.stringify(data.user.email));
+      const { data } = await api.post('/auth/register', values);
       toast.success(data.message);
-      onSuccess();
-      router.push('/account');
       return true;
     } catch (error) {
       const message = errorMessage(error);
-      toast.error(message);
       dispatch(setAuthError(message));
+      toast.error(message);
       return false;
     } finally {
       dispatch(setRegisterloading(false));
     }
   };
-export const LoginUser =
-  (email: string, password: string, router: Router): AppThunk<Promise<boolean>> =>
-  async (dispatch, getState) => {
-    dispatch(setUserLoading());
+export const VerifyRegistration =
+  (email: string, otp: string, password: string, router: Router): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    dispatch(setVerifyLoading(true));
+    dispatch(setAuthError(null));
     try {
-      if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8)
-        throw new Error('Enter a valid email and a password of at least 8 characters.');
-      const previous = getState().auth.sampleuser;
-      const user = await staticRequest(
-        previous?.email === email
-          ? previous
-          : { ...sampleUser, email, name: 'Your account', displayName: 'You' },
-      );
-      dispatch(setUser(user));
-      toast.success('Signed into the local demo');
-      router.push('/account');
+      const { data } = await api.post<SessionData>('/auth/verify-otp', { email, otp, password });
+      sessionGeneration += 1;
+      dispatch(resetAccount());
+      dispatch(setProfile(null));
+      applySession(dispatch, data);
+      window.dispatchEvent(new Event(AUTH_STORAGE_EVENT));
+      toast.success(data.message);
+      router.push(loginDestination());
+      router.refresh?.();
       return true;
     } catch (error) {
       const message = errorMessage(error);
-      toast.error(message);
       dispatch(setAuthError(message));
+      toast.error(message);
+      return false;
+    } finally {
+      dispatch(setVerifyLoading(false));
+    }
+  };
+export const ResendRegistrationOtp =
+  (email: string): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    dispatch(setResendLoading(true));
+    dispatch(setAuthError(null));
+    try {
+      const { data } = await api.post('/auth/resend-otp', { email });
+      toast.success(data.message);
+      return true;
+    } catch (error) {
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
+      return false;
+    } finally {
+      dispatch(setResendLoading(false));
+    }
+  };
+export const LoginUser =
+  (email: string, password: string, router: Router): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    dispatch(setUserLoading(true));
+    dispatch(setAuthError(null));
+    try {
+      const { data } = await api.post<SessionData>('/auth/login', { email, password });
+      sessionGeneration += 1;
+      dispatch(resetAccount());
+      dispatch(setProfile(null));
+      applySession(dispatch, data);
+      window.dispatchEvent(new Event(AUTH_STORAGE_EVENT));
+      toast.success(data.message);
+      router.push(loginDestination());
+      router.refresh?.();
+      return true;
+    } catch (error) {
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
       return false;
     } finally {
       dispatch(setUserLoading(false));
@@ -80,57 +134,109 @@ export const LoginUser =
 export const LogoutUser =
   (router: Router): AppThunk<Promise<void>> =>
   async (dispatch) => {
-    dispatch(setLogoutLoading());
+    dispatch(setLogoutLoading(true));
+    dispatch(setAuthError(null));
     try {
-      await staticRequest(null);
-      dispatch(setUser(null));
-      toast.success('Signed out');
+      const { data } = await api.post('/auth/logout');
+      dispatch(ExpireSession(false));
+      window.dispatchEvent(new Event(AUTH_STORAGE_EVENT));
+      toast.success(data.message);
       router.push('/login');
+      router.refresh?.();
     } catch (error) {
-      dispatch(setAuthError(errorMessage(error)));
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
     } finally {
       dispatch(setLogoutLoading(false));
     }
   };
+export const GetSession = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
+  const generation = sessionGeneration;
+  try {
+    const { data } = await api.get<SessionData>('/auth/session');
+    if (generation !== sessionGeneration) return;
+    if (getState().auth.user?.email && getState().auth.user?.email !== data.user.email) {
+      sessionGeneration += 1;
+      dispatch(resetAccount());
+      dispatch(setProfile(null));
+    }
+    applySession(dispatch, data);
+  } catch (error) {
+    if (generation !== sessionGeneration) return;
+    if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(ExpireSession());
+    else dispatch(setAuthError('Unable to verify your session. Please retry.'));
+  }
+};
+export const GetProfile = (): AppThunk<Promise<void>> => async (dispatch) => {
+  const generation = sessionGeneration;
+  dispatch(setProfileLoading(true));
+  dispatch(setAuthError(null));
+  try {
+    const { data } = await api.get<SessionData>('/auth/me');
+    if (generation !== sessionGeneration) return;
+    applySession(dispatch, data, true);
+  } catch (error) {
+    if (generation !== sessionGeneration) return;
+    if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(ExpireSession());
+    const message = errorMessage(error);
+    dispatch(setAuthError(message));
+    toast.error(message);
+  } finally {
+    dispatch(setProfileLoading(false));
+  }
+};
 export const UpdateProfile =
   (user: UserProfile): AppThunk<Promise<boolean>> =>
   async (dispatch) => {
-    dispatch(setUserLoading());
+    const generation = sessionGeneration;
+    dispatch(setProfileLoading(true));
+    dispatch(setAuthError(null));
     try {
-      if (!user.name.trim() || !/^\S+@\S+\.\S+$/.test(user.email))
-        throw new Error('Enter your full name and a valid email.');
-      const data = await staticRequest(user);
-      dispatch(setUser(data));
-      dispatch(setSampleUser(data));
-      toast.success('Profile saved');
+      const { name, displayName, phone, city, province } = user;
+      const { data } = await api.patch<SessionData>('/auth/me', {
+        name,
+        displayName,
+        phone,
+        city,
+        province,
+      });
+      if (generation !== sessionGeneration) return false;
+      applySession(dispatch, data, true);
+      toast.success(data.message);
       return true;
     } catch (error) {
-      toast.error(errorMessage(error));
-      dispatch(setAuthError(errorMessage(error)));
+      if (generation !== sessionGeneration) return false;
+      if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(ExpireSession());
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
       return false;
     } finally {
-      dispatch(setUserLoading(false));
+      dispatch(setProfileLoading(false));
     }
   };
 export const UploadAvatar =
   (file: File): AppThunk<Promise<void>> =>
-  async (dispatch, getState) => {
-    dispatch(setUploadLoading());
+  async (dispatch) => {
+    const generation = sessionGeneration;
+    dispatch(setUploadLoading(true));
+    dispatch(setAuthError(null));
     try {
       if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024)
-        throw new Error('Choose a JPG, PNG or WebP image smaller than 2 MB.');
-      const value = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const user = getState().auth.user ?? getState().auth.sampleuser ?? sampleUser;
-      dispatch(setUser({ ...user, avatar: value }));
-      dispatch(setSampleUser({ ...user, avatar: value }));
-      toast.success('Photo updated');
+        throw new Error('Choose a JPG, PNG or WebP smaller than 2 MB.');
+      const form = new FormData();
+      form.append('avatar', file);
+      const { data } = await api.post<SessionData>('/auth/avatar', form, { timeout: 45000 });
+      if (generation !== sessionGeneration) return;
+      applySession(dispatch, data, true);
+      toast.success(data.message);
     } catch (error) {
-      toast.error(errorMessage(error));
+      if (generation !== sessionGeneration) return;
+      if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(ExpireSession());
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
     } finally {
       dispatch(setUploadLoading(false));
     }
@@ -138,37 +244,64 @@ export const UploadAvatar =
 export const RequestPasswordReset =
   (email: string): AppThunk<Promise<boolean>> =>
   async (dispatch) => {
-    dispatch(setUserLoading());
+    dispatch(setPasswordLoading(true));
+    dispatch(setAuthError(null));
     try {
-      if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');
-      const data = await staticRequest({ email, requestedAt: new Date().toISOString() });
-      localStorage.setItem('ab_collections_recovery', JSON.stringify(data));
-      toast.success('Recovery details saved locally');
+      const { data } = await api.post('/auth/forgot-password', { email });
+      toast.success(data.message);
       return true;
     } catch (error) {
-      toast.error(errorMessage(error));
-      dispatch(setAuthError(errorMessage(error)));
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
       return false;
     } finally {
-      dispatch(setUserLoading(false));
+      dispatch(setPasswordLoading(false));
+    }
+  };
+export const ResetPassword =
+  (email: string, otp: string, password: string, router: Router): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    dispatch(setPasswordLoading(true));
+    dispatch(setAuthError(null));
+    try {
+      const { data } = await api.post('/auth/reset-password', { email, otp, password });
+      dispatch(ExpireSession(false));
+      toast.success(data.message);
+      router.push('/login');
+      router.refresh?.();
+      return true;
+    } catch (error) {
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
+      return false;
+    } finally {
+      dispatch(setPasswordLoading(false));
     }
   };
 export const ChangePassword =
   (current: string, password: string, confirm: string): AppThunk<Promise<boolean>> =>
   async (dispatch) => {
-    dispatch(setUserLoading());
+    const generation = sessionGeneration;
+    dispatch(setPasswordLoading(true));
+    dispatch(setAuthError(null));
     try {
-      if (current.length < 8 || password.length < 8)
-        throw new Error('Use a password of at least 8 characters.');
       if (password !== confirm) throw new Error('The new passwords must match.');
-      await staticRequest(true);
-      toast.success('Password form checked. No password change is saved in this local demo.');
+      const { data } = await api.post<SessionData>('/auth/change-password', { current, password });
+      if (generation !== sessionGeneration) return false;
+      sessionGeneration += 1;
+      applySession(dispatch, data, true);
+      toast.success(data.message);
       return true;
     } catch (error) {
-      toast.error(errorMessage(error));
-      dispatch(setAuthError(errorMessage(error)));
+      if (generation !== sessionGeneration) return false;
+      if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(ExpireSession());
+      const message = errorMessage(error);
+      dispatch(setAuthError(message));
+      toast.error(message);
       return false;
     } finally {
-      dispatch(setUserLoading(false));
+      dispatch(setPasswordLoading(false));
     }
   };

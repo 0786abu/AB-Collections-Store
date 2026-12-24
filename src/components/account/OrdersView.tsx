@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { GetOrders } from '@/redux/actions/orderActions';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LuSearch, LuCircleHelp, LuArrowRight } from 'react-icons/lu';
 import type { Order } from '@/types';
@@ -10,10 +11,16 @@ import { setCartDrawer } from '@/redux/slices/uiSlice';
 import OrderCard from './OrderCard';
 import Breadcrumbs from '../ui/Breadcrumbs';
 import Button from '../ui/Button';
+
 export default function OrdersView({ initialStatus = 'All orders' }: { initialStatus?: string }) {
   const dispatch = useAppDispatch();
+  useEffect(() => {
+    void dispatch(GetOrders());
+  }, [dispatch]);
   const router = useRouter();
   const orders = useAppSelector((s) => s.account.orders);
+  const loading = useAppSelector((s) => s.account.loading);
+  const error = useAppSelector((s) => s.account.error);
   const [tab, setTab] = useState(initialStatus);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('newest');
@@ -84,6 +91,8 @@ export default function OrdersView({ initialStatus = 'All orders' }: { initialSt
           </select>
         </div>
       </div>
+      {loading && <p role="status">Loading orders…</p>}
+      {error && <p role="alert">{error}</p>}
       <div className="space-y-4">
         {filtered.map((o) => (
           <OrderCard key={o.id} order={o} onBuyAgain={() => again(o)} />
@@ -92,7 +101,7 @@ export default function OrdersView({ initialStatus = 'All orders' }: { initialSt
       {!filtered.length && (
         <div className="soft-panel text-center p-12">
           <h3>No orders here yet.</h3>
-          <p className="muted text-xs my-4">A new everyday essential is just a browse away.</p>
+          <p className="muted text-xs my-4!">A new everyday essential is just a browse away.</p>
           <Button variant="gold" onClick={() => router.push('/shop')}>
             Explore the shop
           </Button>
@@ -102,7 +111,7 @@ export default function OrdersView({ initialStatus = 'All orders' }: { initialSt
         <LuCircleHelp size={24} className="gold-text" />
         <div className="flex-1">
           <h4 className="font-bold text-xs">Need help with an order?</h4>
-          <p className="muted text-[10px] mt-1">
+          <p className="muted text-[10px]">
             Find answers to common questions or contact our support team.
           </p>
         </div>

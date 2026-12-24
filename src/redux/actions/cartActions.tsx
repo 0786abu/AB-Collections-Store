@@ -1,91 +1,206 @@
 import toast from 'react-hot-toast';
+import { api } from '@/lib/api';
+import axios from 'axios';
 import type { AppThunk } from '../store';
-import { products } from '@/data/products';
-import { calculateCart, findCoupon } from '@/lib/pricing';
-import { errorMessage, staticRequest } from '@/lib/static-request';
-import {
-  addCartLine,
-  removeCartLine,
-  setLineQuantity,
-  setCoupon,
-  setCartLoading,
-  setCartError,
-} from '../slices/cartSlice';
+import { receiveCart, setCartPending, setCartError, clearCart } from '../slices/cartSlice';
+import { errorMessage } from '@/lib/static-request';
+export const GetCart = (): AppThunk<Promise<boolean>> => async (dispatch, getState) => {
+  const owner = getState().auth.user?.email;
+  dispatch(setCartPending({ key: 'read', value: true }));
+  try {
+    const { data } = await api.get('/cart');
+    if (getState().auth.user?.email !== owner) return false;
+    dispatch(receiveCart(data));
+    return true;
+  } catch (error) {
+    if (getState().auth.user?.email !== owner) return false;
+    if (axios.isAxiosError(error) && error.response?.status === 401) dispatch(clearCart());
+    else dispatch(setCartError(errorMessage(error)));
+    return false;
+  } finally {
+    dispatch(setCartPending({ key: 'read', value: false }));
+  }
+};
 export const AddToCart =
   (productId: string, quantity = 1): AppThunk<Promise<boolean>> =>
   async (dispatch, getState) => {
-    dispatch(setCartLoading());
+    const owner = getState().auth.user?.email;
+    const key = 'add:' + productId;
+    if (getState().cart.pending[key]) return false;
+    dispatch(setCartPending({ key, value: true }));
+    dispatch(setCartError(null));
     try {
-      const product = products.find((p) => p.id === productId);
-      if (!product) throw new Error('Product unavailable.');
-      const current = getState()
-        .cart.lines.filter((x) => x.kind === 'product' && x.productId === productId)
-        .reduce((n, x) => n + x.quantity, 0);
-      if (quantity < 1 || !Number.isInteger(quantity) || current + quantity > product.stock)
-        throw new Error('Requested quantity is unavailable.');
-      const data = await staticRequest({
-        id: `item-${productId}`,
-        kind: 'product' as const,
-        productId,
+      const { data } = await api.post('/cart', {
+        operation: 'add',
+        kind: 'product',
+        productIds: [productId],
         quantity,
       });
-      dispatch(addCartLine(data));
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(receiveCart(data));
       toast.success('Added to your bag');
       return true;
     } catch (error) {
-      const message = errorMessage(error);
-      toast.error(message);
-      dispatch(setCartError(message));
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(setCartError(errorMessage(error)));
+      toast.error(errorMessage(error));
+      await dispatch(GetCart());
       return false;
     } finally {
-      dispatch(setCartLoading(false));
+      dispatch(setCartPending({ key, value: false }));
+    }
+  };
+export const UpdateCartQuantity =
+  (id: string, quantity: number): AppThunk<Promise<boolean>> =>
+  async (dispatch, getState) => {
+    const owner = getState().auth.user?.email;
+    const key = 'quantity:' + id;
+    if (getState().cart.pending[key]) return false;
+    dispatch(setCartPending({ key, value: true }));
+    dispatch(setCartError(null));
+    try {
+      const { data } = await api.post('/cart', {
+        operation: 'quantity',
+        itemId: id,
+        quantity,
+        version: getState().cart.version,
+      });
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(receiveCart(data));
+      return true;
+    } catch (error) {
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(setCartError(errorMessage(error)));
+      toast.error(errorMessage(error));
+      await dispatch(GetCart());
+      return false;
+    } finally {
+      dispatch(setCartPending({ key, value: false }));
     }
   };
 export const RemoveFromCart =
-  (id: string): AppThunk =>
-  (dispatch) => {
-    dispatch(removeCartLine(id));
-    toast.success('Removed from your bag');
-  };
-export const UpdateCartQuantity =
-  (id: string, quantity: number): AppThunk =>
-  (dispatch, getState) => {
-    const line = getState().cart.lines.find((x) => x.id === id);
-    if (!line) return;
-    const ids = line.kind === 'bundle' ? line.productIds : [line.productId];
-    const available = Math.min(...ids.map((pid) => products.find((p) => p.id === pid)?.stock ?? 0));
-    if (quantity < 1 || quantity > available) {
-      toast.error(`Choose a quantity between 1 and ${available}.`);
-      return;
+  (id: string): AppThunk<Promise<boolean>> =>
+  async (dispatch, getState) => {
+    const owner = getState().auth.user?.email;
+    const key = 'remove:' + id;
+    if (getState().cart.pending[key]) return false;
+    dispatch(setCartPending({ key, value: true }));
+    dispatch(setCartError(null));
+    try {
+      const { data } = await api.delete('/cart', {
+        params: { itemId: id, version: getState().cart.version },
+      });
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(receiveCart(data));
+      return true;
+    } catch (error) {
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(setCartError(errorMessage(error)));
+      toast.error(errorMessage(error));
+      await dispatch(GetCart());
+      return false;
+    } finally {
+      dispatch(setCartPending({ key, value: false }));
     }
-    dispatch(setLineQuantity({ id, quantity }));
   };
 export const ApplyCoupon =
   (code: string): AppThunk<Promise<boolean>> =>
   async (dispatch, getState) => {
-    dispatch(setCartLoading());
+    const owner = getState().auth.user?.email;
+    const key = 'coupon';
+    if (getState().cart.pending[key]) return false;
+    dispatch(setCartPending({ key, value: true }));
+    dispatch(setCartError(null));
     try {
-      const coupon = findCoupon(code);
-      if (!coupon) throw new Error('This coupon code is not valid. Try WELCOME10.');
-      const totals = calculateCart(getState().cart.lines, products, coupon);
-      if (totals.eligibleSubtotal === 0)
-        throw new Error(
-          'Coupons apply to full-price individual items. Your bundles and sale prices stay as they are.',
-        );
-      if (!totals.couponValid)
-        throw new Error(
-          `Eligible items must total at least Rs. ${coupon.minimumEligible.toLocaleString()}.`,
-        );
-      await staticRequest(coupon);
-      dispatch(setCoupon(coupon));
-      toast.success(`${coupon.code} applied to eligible items`);
+      const { data } = await api.post('/cart', {
+        operation: 'coupon',
+        code,
+        version: getState().cart.version,
+      });
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(receiveCart(data));
       return true;
     } catch (error) {
-      const message = errorMessage(error);
-      dispatch(setCartError(message));
-      toast.error(message);
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(setCartError(errorMessage(error)));
+      toast.error(errorMessage(error));
+      await dispatch(GetCart());
       return false;
     } finally {
-      dispatch(setCartLoading(false));
+      dispatch(setCartPending({ key, value: false }));
+    }
+  };
+export const RemoveCoupon = (): AppThunk<Promise<boolean>> => async (dispatch, getState) => {
+  const owner = getState().auth.user?.email;
+  const key = 'coupon';
+  if (getState().cart.pending[key]) return false;
+  dispatch(setCartPending({ key, value: true }));
+  dispatch(setCartError(null));
+  try {
+    const { data } = await api.post('/cart', {
+      operation: 'coupon',
+      code: null,
+      version: getState().cart.version,
+    });
+    if (getState().auth.user?.email !== owner) return false;
+    dispatch(receiveCart(data));
+    return true;
+  } catch (error) {
+    if (getState().auth.user?.email !== owner) return false;
+    dispatch(setCartError(errorMessage(error)));
+    toast.error(errorMessage(error));
+    await dispatch(GetCart());
+    return false;
+  } finally {
+    dispatch(setCartPending({ key, value: false }));
+  }
+};
+export const ClearCart = (): AppThunk<Promise<boolean>> => async (dispatch, getState) => {
+  const owner = getState().auth.user?.email;
+  const key = 'clear';
+  if (getState().cart.pending[key]) return false;
+  dispatch(setCartPending({ key, value: true }));
+  dispatch(setCartError(null));
+  try {
+    const { data } = await api.delete('/cart', { params: { version: getState().cart.version } });
+    if (getState().auth.user?.email !== owner) return false;
+    dispatch(receiveCart(data));
+    return true;
+  } catch (error) {
+    if (getState().auth.user?.email !== owner) return false;
+    dispatch(setCartError(errorMessage(error)));
+    toast.error(errorMessage(error));
+    await dispatch(GetCart());
+    return false;
+  } finally {
+    dispatch(setCartPending({ key, value: false }));
+  }
+};
+export const SaveCartBundle =
+  (productIds: string[], quantity = 1, itemId?: string): AppThunk<Promise<boolean>> =>
+  async (dispatch, getState) => {
+    const owner = getState().auth.user?.email;
+    const key = 'bundle';
+    if (getState().cart.pending[key]) return false;
+    dispatch(setCartPending({ key, value: true }));
+    dispatch(setCartError(null));
+    try {
+      const { data } = await api.post(
+        '/cart',
+        itemId
+          ? { operation: 'bundle', itemId, productIds, version: getState().cart.version }
+          : { operation: 'add', kind: 'bundle', productIds, quantity },
+      );
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(receiveCart(data));
+      return true;
+    } catch (error) {
+      if (getState().auth.user?.email !== owner) return false;
+      dispatch(setCartError(errorMessage(error)));
+      toast.error(errorMessage(error));
+      await dispatch(GetCart());
+      return false;
+    } finally {
+      dispatch(setCartPending({ key, value: false }));
     }
   };

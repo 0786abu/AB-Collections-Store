@@ -4,11 +4,11 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { AddBundleToCart } from '@/redux/actions/bundleActions';
 import { resetBundle } from '@/redux/slices/bundleSlice';
 import { setCartDrawer } from '@/redux/slices/uiSlice';
-import { products } from '@/data/products';
+import type { Product } from '@/types';
 import { bundlePrice } from '@/lib/pricing';
 import { money } from '@/lib/money';
 import Button from '../ui/Button';
-export default function BundleSummary() {
+export default function BundleSummary({ products }: { products: Product[] }) {
   const dispatch = useAppDispatch();
   const { selectedIds, loading, editingId } = useAppSelector((s) => s.bundle);
   const items = products.filter((p) => selectedIds.includes(p.id));
@@ -46,14 +46,14 @@ export default function BundleSummary() {
         variant="gold"
         disabled={items.length < 2 || loading}
         onClick={async () => {
-          if (await dispatch(AddBundleToCart())) dispatch(setCartDrawer(true));
+          if (await dispatch(AddBundleToCart(undefined, products))) dispatch(setCartDrawer(true));
         }}
       >
         <LuShoppingBag size={21} />
         {loading ? 'Adding…' : editingId ? 'Save your bundle' : 'Add bundle to bag'}
         <LuArrowRight />
       </Button>
-      <p className="muted text-[10px] text-center mt-3">
+      <p className="muted text-[10px] text-center">
         Your products are added together as one bundle.
       </p>
       <Button

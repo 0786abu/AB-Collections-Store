@@ -48,7 +48,7 @@ export default function ProductQuickView({
             <Badge tone="gray">{p.condition}</Badge>
           </div>
           <p className="text-[11px] text-[#9e8e73]">{p.brand}</p>
-          <h2 className="mt-2 text-[24px]! font-bold! leading-8!">{p.name}</h2>
+          <h2 className="text-[24px]! font-bold! leading-8!">{p.name}</h2>
           <strong className="my-4 block text-[25px] text-[#a37530]">
             {money(p.price)}
           </strong>

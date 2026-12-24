@@ -1,0 +1,53 @@
+x-app: &app
+  image: ab-collections:local
+  build:
+    context: .
+    args:
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+  env_file:
+    - .env.local
+  environment:
+    NODE_ENV: production
+    REDIS_AUTH_URL: redis://redis:6379/0
+    REDIS_QUEUE_URL: redis://redis:6379/0
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 60s
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "3000:3000"
+
+  email-worker:
+    <<: *app
+    command: ["node", "--import", "tsx", "src/backend/workers/emailWorker.ts"]
+
+  order-worker:
+    <<: *app
+    command: ["node", "--import", "tsx", "src/backend/workers/orderEmailWorker.ts"]
+
+  cart-worker:
+    <<: *app
+    command: ["node", "--import", "tsx", "src/backend/workers/cartCleanupWorker.ts"]
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-data:

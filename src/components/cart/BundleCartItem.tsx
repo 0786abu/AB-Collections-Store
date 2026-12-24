@@ -3,11 +3,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LuGift, LuPencil, LuTrash2 } from 'react-icons/lu';
-import type { BundleLine, Product } from '@/types';
+import type { BundleLine, Product, OrderProduct } from '@/types';
 import { products as catalog } from '@/data/products';
 import { bundlePrice, bundlePercent, BUNDLE_TIERS } from '@/lib/pricing';
 import { money } from '@/lib/money';
-import { useAppDispatch } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { EditBundle } from '@/redux/actions/bundleActions';
 import { UpdateCartQuantity, RemoveFromCart } from '@/redux/actions/cartActions';
 import Quantity from '../ui/Quantity';
@@ -19,21 +19,22 @@ export default function BundleCartItem({
 }: {
   line: BundleLine;
   readOnly?: boolean;
-  products?: Product[];
+  products?: (Product | OrderProduct)[];
 }) {
   const dispatch = useAppDispatch();
+  const { pending, limits } = useAppSelector((state) => state.cart);
   const router = useRouter();
   const items = line.productIds
     .map((id) => products.find((p) => p.id === id))
-    .filter((p): p is Product => !!p);
-  const totals = bundlePrice(items, line.quantity);
+    .filter((p): p is Product | OrderProduct => !!p);
+  const totals = bundlePrice(items, line.quantity, line.discountPercent);
   return (
     <article className="soft-panel gold-panel p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="text-xl!">{line.name}</h3>
           <span className="pill tinted">
-            {items.length} products · Save {bundlePercent(items.length)}%
+            {items.length} products · Save {line.discountPercent ?? bundlePercent(items.length)}%
           </span>
         </div>
         {!readOnly && (
@@ -51,6 +52,7 @@ export default function BundleCartItem({
             <IconButton
               small
               label="Remove bundle"
+              disabled={pending['remove:' + line.id]}
               onClick={() => dispatch(RemoveFromCart(line.id))}
             >
               <LuTrash2 size={15} />
@@ -73,7 +75,7 @@ export default function BundleCartItem({
               <Link className="font-bold text-xs sm:text-sm" href={`/product/${p.slug}`}>
                 {p.name}
               </Link>
-              <p className="mt-2">
+              <p className="">
                 <span className="pill tinted text-[9px]! py-1!">{line.quantity} included</span>
               </p>
             </div>
@@ -113,8 +115,9 @@ export default function BundleCartItem({
           <div className="flex items-center gap-3">
             <span className="text-[11px] font-bold">Bundle quantity</span>
             <Quantity
+              disabled={pending['quantity:' + line.id]}
               value={line.quantity}
-              max={Math.min(...items.map((p) => p.stock))}
+              max={limits[line.id] ?? Math.min(...items.map((p) => ('stock' in p ? p.stock : 0)))}
               onChange={(n) => dispatch(UpdateCartQuantity(line.id, n))}
               label="bundle quantity"
             />

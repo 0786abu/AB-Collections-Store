@@ -5,10 +5,12 @@ export default function Quantity({
   onChange,
   max = 20,
   label = 'Quantity',
+  disabled = false,
 }: {
   value: number;
   onChange: (n: number) => void;
   max?: number;
+  disabled?: boolean;
   label?: string;
 }) {
   return (
@@ -16,7 +18,7 @@ export default function Quantity({
       <button
         type="button"
         onClick={() => onChange(value - 1)}
-        disabled={value <= 1}
+        disabled={disabled || value <= 1}
         aria-label={`Decrease ${label}`}
       >
         <LuMinus size={14} />
@@ -25,7 +27,7 @@ export default function Quantity({
       <button
         type="button"
         onClick={() => onChange(value + 1)}
-        disabled={value >= max}
+        disabled={disabled || value >= max}
         aria-label={`Increase ${label}`}
       >
         <LuPlus size={14} />

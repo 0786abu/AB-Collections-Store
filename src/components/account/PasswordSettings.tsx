@@ -7,7 +7,7 @@ import Button from '../ui/Button';
 import Overlay from '../ui/Overlay';
 export default function PasswordSettings() {
   const dispatch = useAppDispatch();
-  const loading = useAppSelector((s) => s.auth.userloading);
+  const loading = useAppSelector((s) => s.auth.passwordloading);
   const [password, setPassword] = useState(false);
   async function change(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,7 +30,7 @@ export default function PasswordSettings() {
           <LuLockKeyhole className="gold-text" size={21} />
           Password & security
         </h3>
-        <p className="text-xs muted mt-2">Your account details stay with your everyday setup.</p>
+        <p className="text-xs muted">Your account details stay with your everyday setup.</p>
         <div className="flex justify-between items-center mt-5">
           <span className="field w-[55%]! tracking-[.3em]">••••••••••</span>
           <button className="text-link text-xs!" onClick={() => setPassword(true)}>
@@ -60,11 +60,9 @@ export default function PasswordSettings() {
               />
             </div>
           ))}
-          <p className="muted text-xs">
-            This local demo checks the form and does not store passwords.
-          </p>
+          <p className="muted text-xs">Changing your password signs out your other sessions.</p>
           <Button type="submit" variant="gold" className="w-full" disabled={loading}>
-            Validate password change
+            {loading ? 'Updating…' : 'Change password'}
           </Button>
         </form>
       </Overlay>

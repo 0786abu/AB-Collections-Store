@@ -1,21 +1,35 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { LuSearch, LuArrowRight, LuSlidersHorizontal } from 'react-icons/lu';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { setFilters } from '@/redux/slices/catalogSlice';
 import { DEFAULT_FILTERS } from '@/lib/catalog';
 import { money } from '@/lib/money';
-import { products } from '@/data/products';
+import type { ShopFilterOptions } from './shopFilters';
 import type { CatalogFilters } from '@/types';
 import Overlay from '../ui/Overlay';
 import Button from '../ui/Button';
-export default function FilterDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const dispatch = useAppDispatch();
-  const filters = useAppSelector((s) => s.catalog.filters);
+export default function FilterDrawer({
+  open,
+  onClose,
+  collection,
+  options,
+  filters,
+  onApply,
+}: {
+  open: boolean;
+  onClose: () => void;
+  collection: string;
+  options: ShopFilterOptions;
+  filters: CatalogFilters;
+  onApply: (value: CatalogFilters, collection: string) => void;
+}) {
+  const [draftCollection, setDraftCollection] = useState(collection);
   const [draft, setDraft] = useState<CatalogFilters>(filters);
   useEffect(() => {
-    if (open) setDraft(filters);
-  }, [open, filters]);
+    if (open) {
+      setDraft(filters);
+      setDraftCollection(collection);
+    }
+  }, [open, filters, collection]);
   const update = (value: Partial<CatalogFilters>) => setDraft((d) => ({ ...d, ...value }));
   return (
     <Overlay drawer open={open} onClose={onClose} title="Find your perfect fit">
@@ -24,6 +38,24 @@ export default function FilterDrawer({ open, onClose }: { open: boolean; onClose
         <p className="text-xs muted">A few details. A better match.</p>
       </div>
       <div className="space-y-6">
+        <fieldset className="space-y-3">
+          <legend className="field-label">Collection</legend>
+          {[
+            ['new', 'New arrivals'],
+            ['best', 'Best sellers'],
+            ['premium', 'Premium'],
+          ].map(([value, label]) => (
+            <label key={value} className="flex items-center gap-2 text-xs muted">
+              <input
+                type="checkbox"
+                className="checkbox"
+                checked={draftCollection === value}
+                onChange={(event) => setDraftCollection(event.target.checked ? value : '')}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
         <div>
           <label className="field-label" htmlFor="filter-search">
             Search products
@@ -42,7 +74,7 @@ export default function FilterDrawer({ open, onClose }: { open: boolean; onClose
         <div>
           <span className="field-label">Category</span>
           <div className="flex flex-wrap gap-2">
-            {['All', ...new Set(products.map((p) => p.category))].map((c) => (
+            {['All', ...options.categories].map((c) => (
               <button
                 key={c}
                 className={`pill ${draft.category === c ? 'selected' : ''}`}
@@ -63,7 +95,7 @@ export default function FilterDrawer({ open, onClose }: { open: boolean; onClose
             value={draft.brand}
             onChange={(e) => update({ brand: e.target.value })}
           >
-            {['All', ...new Set(products.map((p) => p.brand))].map((b) => (
+            {['All', ...options.brands].map((b) => (
               <option key={b} value={b}>
                 {b === 'All' ? 'All brands' : b}
               </option>
@@ -103,7 +135,7 @@ export default function FilterDrawer({ open, onClose }: { open: boolean; onClose
               value={draft.connector}
               onChange={(e) => update({ connector: e.target.value })}
             >
-              {['All', 'USB-C', 'USB-A', 'Lightning'].map((c) => (
+              {['All', ...(options.attributes || [])].map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
@@ -138,14 +170,20 @@ export default function FilterDrawer({ open, onClose }: { open: boolean; onClose
         </label>
       </div>
       <div className="divider mt-7 pt-6 flex gap-3">
-        <Button onClick={() => setDraft({ ...DEFAULT_FILTERS })} className="flex-1">
+        <Button
+          onClick={() => {
+            setDraft({ ...DEFAULT_FILTERS });
+            setDraftCollection('');
+          }}
+          className="flex-1"
+        >
           Reset
         </Button>
         <Button
           variant="gold"
           className="flex-1"
           onClick={() => {
-            dispatch(setFilters(draft));
+            onApply(draft, draftCollection);
             onClose();
           }}
         >

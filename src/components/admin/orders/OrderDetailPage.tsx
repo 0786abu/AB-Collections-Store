@@ -1,5 +1,7 @@
-"use client";
-import { useState } from "react";
+'use client';
+import { GetAdminOrder } from '@/redux/admin/actions/orderActions';
+
+import { useEffect, useState } from 'react';
 import {
   LuArrowLeft,
   LuPrinter,
@@ -7,37 +9,43 @@ import {
   LuMapPin,
   LuTruck,
   LuCreditCard,
-} from "react-icons/lu";
-import { useAdminDispatch, useAdminSelector } from "@/redux/admin/hooks";
-import {
-  UpdateOrderStatus,
-  SaveOrderDetails,
-} from "@/redux/admin/actions/adminActions";
-import type { OrderStatus } from "@/types";
-import { ORDER_STEPS } from "../lib/types";
-import { date, money } from "../lib/utils";
-import PageHeader from "../ui/PageHeader";
-import Button from "../ui/Button";
-import Panel, { panelTitle } from "../ui/Panel";
-import { StatusBadge } from "../ui/Badge";
-import { Field, Select, Textarea } from "../ui/Fields";
-import Modal from "../ui/Modal";
-import EmptyState from "../ui/EmptyState";
-import OrderItems from "./OrderItems";
-import OrderSummary from "./OrderSummary";
-import OrderTimeline from "./OrderTimeline";
-import OrderPrintView from "./OrderPrintView";
+} from 'react-icons/lu';
+import { useAdminDispatch, useAdminSelector } from '@/redux/admin/hooks';
+import { UpdateOrderStatus, SaveOrderDetails } from '@/redux/admin/actions/adminActions';
+import type { OrderStatus } from '@/types';
+import { ORDER_STEPS } from '../lib/types';
+import { date, money } from '../lib/utils';
+import PageHeader from '../ui/PageHeader';
+import Button from '../ui/Button';
+import Panel, { panelTitle } from '../ui/Panel';
+import { StatusBadge } from '../ui/Badge';
+import { Field, Select, Textarea } from '../ui/Fields';
+import Modal from '../ui/Modal';
+import EmptyState from '../ui/EmptyState';
+import OrderItems from './OrderItems';
+import OrderSummary from './OrderSummary';
+import OrderTimeline from './OrderTimeline';
+import OrderPrintView from './OrderPrintView';
 export default function OrderDetailPage({ id }: { id: string }) {
   const dispatch = useAdminDispatch();
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setLoaded(false);
+    void dispatch(GetAdminOrder(id)).then(() => setLoaded(true));
+  }, [id, dispatch]);
   const state = useAdminSelector((s) => s.admin);
   const order = state.orders.find((o) => o.id === id);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [status, setStatus] = useState<OrderStatus>("Confirmed");
+  const [status, setStatus] = useState<OrderStatus>('Confirmed');
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [note, setNote] = useState(order?.note ?? "");
-  const [courier, setCourier] = useState(order?.courier ?? "");
-  const [tracking, setTracking] = useState(order?.tracking ?? "");
+  const [note, setNote] = useState(order?.note ?? '');
+  const [courier, setCourier] = useState(order?.courier ?? '');
+  const [tracking, setTracking] = useState(order?.tracking ?? '');
   const [print, setPrint] = useState(false);
+  useEffect(() => {
+    setNote(order?.note || '');
+  }, [order?.note]);
+  if (!order && !loaded) return <p role="status">Loading order…</p>;
   if (!order)
     return (
       <>
@@ -49,12 +57,15 @@ export default function OrderDetailPage({ id }: { id: string }) {
         <EmptyState title="This order is unavailable." />
       </>
     );
-  const terminal = ["Delivered", "Cancelled"].includes(order.status);
+  const terminal = ['Delivered', 'Cancelled'].includes(order.status);
   const options = ORDER_STEPS.filter(
     (s) => ORDER_STEPS.indexOf(s) > ORDER_STEPS.indexOf(order.status),
   );
-  if (["Order placed", "Confirmed"].includes(order.status))
-    options.push("Cancelled");
+  if (
+    order.paymentDetails?.status !== 'paid' &&
+    ['Order placed', 'Confirmed'].includes(order.status)
+  )
+    options.push('Cancelled');
   return (
     <>
       <PageHeader
@@ -73,7 +84,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
             </Button>
             <Button
               variant="gold"
-              disabled={terminal}
+              disabled={terminal || order.phase === 'pending'}
               onClick={() => {
                 setStatus(options[0]);
                 setStatusOpen(true);
@@ -98,7 +109,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
                 Customer
               </h2>
               <b className="mt-3 block text-[13px]">{order.address.name}</b>
-              <p className="mt-2 text-[11px] text-[#858074]">
+              <p className="text-[11px] text-[#858074]">
                 {order.address.phone}
                 <br />
                 {order.address.city}
@@ -109,7 +120,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
                 <LuMapPin size={17} />
                 Shipping address
               </h2>
-              <p className="mt-3 text-[11px] leading-6 text-[#858074]">
+              <p className="text-[11px] leading-6 text-[#858074]">
                 {order.address.name}
                 <br />
                 {order.address.street}
@@ -160,7 +171,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
                   setTracking(order.tracking);
                   setDetailsOpen(true);
                 }}
-                className="text-[10px] text-[#a17632]"
+                className="text-[#a17632]"
               >
                 Edit tracking
               </button>
@@ -168,13 +179,11 @@ export default function OrderDetailPage({ id }: { id: string }) {
             <dl className="mt-4 space-y-3 text-[11px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-[#8c867b]">Courier</dt>
-                <dd>{order.courier || "Not assigned"}</dd>
+                <dd>{order.courier || 'Not assigned'}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-3">
                 <dt className="text-[#8c867b]">Tracking</dt>
-                <dd className="break-all">
-                  {order.tracking || "Not assigned"}
-                </dd>
+                <dd className="break-all">{order.tracking || 'Not assigned'}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-[#8c867b]">Delivery</dt>
@@ -187,28 +196,26 @@ export default function OrderDetailPage({ id }: { id: string }) {
               <LuCreditCard size={18} />
               Payment details
             </h2>
-            <p className="mb-3 mt-4 text-[12px]">{order.payment}</p>
+            <p className="text-[12px]">
+              {order.payment === 'Stripe' ? 'Online payment' : 'Cash on delivery'}
+            </p>
+            {order.paymentDetails?.intentId && (
+              <p className="text-xs break-all">
+                Payment reference: {order.paymentDetails.intentId}
+              </p>
+            )}
             <StatusBadge status={order.paymentStatus} />
             <div className="mt-4 flex justify-between gap-3 text-[12px]">
               <span className="text-[#8c867b]">Order value</span>
               <b>{money(order.total)}</b>
             </div>
-            <Button
-              href="/admin/payments"
-              variant="quiet"
-              small
-              className="mt-3"
-            >
+            <Button href="/admin/payments" variant="quiet" small className="mt-3">
               Manage payment
             </Button>
           </Panel>
         </div>
       </div>
-      <Modal
-        open={statusOpen}
-        onClose={() => setStatusOpen(false)}
-        title="Update order status"
-      >
+      <Modal open={statusOpen} onClose={() => setStatusOpen(false)} title="Update order status">
         <Select
           label="Next status"
           value={status}
@@ -218,32 +225,22 @@ export default function OrderDetailPage({ id }: { id: string }) {
             <option key={s}>{s}</option>
           ))}
         </Select>
-        <p className="my-4 text-[11px] leading-5 text-[#8c867b]">
-          The order journey will record this update. Delivered and cancelled
-          orders are final.
+        <p className="text-[11px] leading-5 text-[#8c867b]">
+          The order journey will record this update. Delivered and cancelled orders are final.
         </p>
         <Button
           variant="gold"
           loading={state.pending[`order-${id}`]}
           onClick={async () => {
-            if (await dispatch(UpdateOrderStatus(id, status)))
-              setStatusOpen(false);
+            if (await dispatch(UpdateOrderStatus(id, status))) setStatusOpen(false);
           }}
         >
           Save status
         </Button>
       </Modal>
-      <Modal
-        open={detailsOpen}
-        onClose={() => setDetailsOpen(false)}
-        title="Shipment details"
-      >
+      <Modal open={detailsOpen} onClose={() => setDetailsOpen(false)} title="Shipment details">
         <div className="space-y-4">
-          <Field
-            label="Courier"
-            value={courier}
-            onChange={(e) => setCourier(e.target.value)}
-          />
+          <Field label="Courier" value={courier} onChange={(e) => setCourier(e.target.value)} />
           <Field
             label="Tracking reference"
             value={tracking}
@@ -253,11 +250,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
             variant="gold"
             loading={state.pending[`details-${id}`]}
             onClick={async () => {
-              if (
-                await dispatch(
-                  SaveOrderDetails(id, { courier, tracking, note: order.note }),
-                )
-              )
+              if (await dispatch(SaveOrderDetails(id, { courier, tracking, note: order.note })))
                 setDetailsOpen(false);
             }}
           >
@@ -265,11 +258,7 @@ export default function OrderDetailPage({ id }: { id: string }) {
           </Button>
         </div>
       </Modal>
-      <OrderPrintView
-        orders={[order]}
-        open={print}
-        onClose={() => setPrint(false)}
-      />
+      <OrderPrintView orders={[order]} open={print} onClose={() => setPrint(false)} />
     </>
   );
 }

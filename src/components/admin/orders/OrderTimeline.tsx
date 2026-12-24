@@ -48,7 +48,7 @@ export default function OrderTimeline({ order: o }: { order: AdminOrder }) {
                 <b className="text-[12px]">{step.label}</b>
                 {i === current && <Badge tone="blue">Current</Badge>}
               </div>
-              <p className="mt-1 text-[10px] text-[#8e877b]">
+              <p className="text-[10px] text-[#8e877b]">
                 {step.date ? date(step.date, true) : "Pending"}
               </p>
             </div>

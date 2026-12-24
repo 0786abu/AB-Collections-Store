@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="container py-10 animate-pulse">
+    <div className="site-container py-10 animate-pulse">
       <div className="h-12 w-3/5 bg-pearl rounded-xl mb-4" />
       <div className="h-5 w-1/3 bg-pearl rounded-lg mb-8" />
       <div className="product-grid">

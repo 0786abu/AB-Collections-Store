@@ -14,7 +14,7 @@ export default function DeliveryOptionsForm() {
   const icons = [LuTruck, LuZap, LuStore];
   return (
     <Panel>
-      <h2 className={`${panelTitle} mb-4`}>Delivery options</h2>
+      <h2 className={`${panelTitle} `}>Delivery options</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -87,7 +87,7 @@ export default function DeliveryOptionsForm() {
           Delivery charges are separate from product and bundle savings.
         </p>
         <div className="rounded-[16px] border border-[#eee5d7] p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-[13px]! font-semibold!">
+          <h3 className="flex items-center gap-2 text-[13px]! font-semibold!">
             <LuCreditCard size={17} />
             Checkout payment methods
           </h3>

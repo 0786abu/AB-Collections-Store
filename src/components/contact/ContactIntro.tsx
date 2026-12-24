@@ -37,7 +37,7 @@ export default function ContactIntro() {
             </span>
             <div>
               <h3 className="text-xl!">{t.title}</h3>
-              <p className="muted text-xs mt-2 max-w-[240px]">{t.text}</p>
+              <p className="muted text-xs max-w-[240px]">{t.text}</p>
             </div>
           </div>
         ))}

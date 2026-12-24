@@ -2,9 +2,10 @@
 import { useState } from 'react';
 import { LuTicket, LuX } from 'react-icons/lu';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { ApplyCoupon } from '@/redux/actions/cartActions';
-import { setCoupon } from '@/redux/slices/cartSlice';
+import { ApplyCoupon, RemoveCoupon } from '@/redux/actions/cartActions';
+
 import Button from '../ui/Button';
+import { money } from '@/lib/money';
 export default function CouponForm() {
   const dispatch = useAppDispatch();
   const { coupon, loading } = useAppSelector((s) => s.cart);
@@ -20,11 +21,24 @@ export default function CouponForm() {
       </label>
       {coupon ? (
         <div className="pill tinted w-full justify-between!">
-          <b>{coupon.code}</b>
+          <b>
+            {coupon.code} · {coupon.percent}% OFF
+            {coupon.minimumEligible > 0 && (
+              <small className="block font-normal">
+                Minimum eligible amount: {money(coupon.minimumEligible)}
+              </small>
+            )}
+            {coupon.expiresAt && (
+              <small className="block font-normal">
+                Valid through {coupon.expiresAt.slice(0, 10)} (UTC)
+              </small>
+            )}
+          </b>
           <button
             type="button"
-            onClick={() => dispatch(setCoupon(null))}
+            onClick={() => dispatch(RemoveCoupon())}
             aria-label="Remove coupon"
+            disabled={loading}
           >
             <LuX size={16} />
           </button>
@@ -50,7 +64,7 @@ export default function CouponForm() {
           </Button>
         </div>
       )}
-      <p className="muted text-[10px] mt-3">
+      <p className="muted text-[10px] mt-2">
         Coupons apply to full-price individual items. Bundle and sale prices keep their own savings.
       </p>
     </div>

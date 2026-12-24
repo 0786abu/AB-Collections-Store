@@ -2,7 +2,7 @@ import Link from 'next/link';
 export default function Brand({ compact = false }: { compact?: boolean }) {
   const gradientId = compact ? 'ab-gold-footer' : 'ab-gold-header';
   return (
-    <Link href="/" aria-label="AB Collections home" className="flex items-center gap-3 shrink-0">
+    <Link href="/" aria-label="AB Collections home" className={`flex items-center gap-3 shrink-0 ${compact ? '' : '[@media(max-width:767px)]:gap-2'}`}>
       <svg
         width={compact ? 32 : 41}
         height={compact ? 37 : 44}

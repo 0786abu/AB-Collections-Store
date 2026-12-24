@@ -1,22 +1,40 @@
 'use client';
 import { LuShoppingBag, LuArrowRight, LuArrowLeft, LuTag, LuInfo } from 'react-icons/lu';
 import { useAppSelector } from '@/redux/hooks';
-import { products } from '@/data/products';
+
 import { calculateCart } from '@/lib/pricing';
 import { money } from '@/lib/money';
 import CouponForm from './CouponForm';
+import type { Order } from '@/types';
 import Button from '../ui/Button';
 export default function OrderSummary({
   delivery = 0,
   checkout = false,
   children,
+  receipt,
 }: {
   delivery?: number;
   checkout?: boolean;
   children?: React.ReactNode;
+  receipt?: Order;
 }) {
-  const { lines, coupon } = useAppSelector((s) => s.cart);
-  const totals = calculateCart(lines, products, coupon, delivery);
+  const { lines, coupon, products, summary, lineProducts } = useAppSelector((s) => s.cart);
+  const appliedCode = receipt ? receipt.couponCode : coupon?.code;
+  const totals = {
+    ...(summary || calculateCart([], [])),
+    delivery,
+    total: (summary?.total || 0) + delivery,
+    ...(receipt
+      ? {
+          subtotal: receipt.subtotal,
+          bundleSavings: receipt.bundleSavings,
+          couponSavings: receipt.couponSavings,
+          delivery: receipt.delivery,
+          total: receipt.total,
+          couponValid: true,
+        }
+      : {}),
+  };
   return (
     <aside className="summary sticky-summary">
       <h3>Order summary</h3>
@@ -31,9 +49,9 @@ export default function OrderSummary({
             <b>− {money(totals.bundleSavings)}</b>
           </div>
         )}
-        {coupon && (
+        {appliedCode && (
           <div className="summary-row gold-text">
-            <span>Coupon {coupon.code}</span>
+            <span>Coupon {appliedCode}</span>
             <b>− {money(totals.couponSavings)}</b>
           </div>
         )}
@@ -52,7 +70,7 @@ export default function OrderSummary({
         <b className="text-sm">{checkout ? 'Grand total' : 'Estimated total'}</b>
         <strong>{money(totals.total)}</strong>
       </div>
-      {!checkout && <p className="muted text-[11px] mt-1">Before delivery charges.</p>}
+      {!checkout && <p className="muted text-[11px]">Before delivery charges.</p>}
       {totals.bundleSavings + totals.couponSavings > 0 && (
         <div className="pill tinted w-full justify-start! px-3! py-3! mt-4 whitespace-normal!">
           <LuTag size={17} />
@@ -61,13 +79,13 @@ export default function OrderSummary({
           </span>
         </div>
       )}
-      {coupon && !totals.couponValid && (
-        <p className="text-[10px] gold-text mt-3">
+      {!receipt && coupon && !totals.couponValid && (
+        <p className="text-[10px] gold-text">
           This coupon currently has no eligible amount. Add full-price individual items or remove
           the code.
         </p>
       )}
-      <CouponForm />
+      {!receipt && (!checkout || !coupon) && <CouponForm />}
       {children ?? (
         <>
           <Button href="/checkout" variant="gold" className="w-full mt-5">
@@ -80,7 +98,7 @@ export default function OrderSummary({
           </Button>
         </>
       )}
-      <p className="muted text-[10px] text-center flex justify-center items-center gap-2 mt-5">
+      <p className="muted text-[10px] text-center flex justify-center items-center gap-2 mt-4">
         <LuInfo size={14} />
         Delivery options are shown at checkout.
       </p>

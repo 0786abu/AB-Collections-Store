@@ -80,20 +80,12 @@ export default function OurPurpose() {
       variants={stagger}
     >
       <div
-        className="
-          relative isolate overflow-hidden rounded-[28px]
-          border border-[#eee7dc] bg-white
-          p-5 sm:p-8 lg:p-12
-          shadow-[0_10px_35px_rgba(80,62,36,0.045)]
-        "
+        className="relative isolate overflow-hidden rounded-[28px] border border-[#eee7dc] bg-white p-5 sm:p-8 lg:p-12 shadow-[0_10px_35px_rgba(80,62,36,0.045)]"
       >
         {/* Quiet background detail */}
         <div
           aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-0 -z-10
-            bg-[radial-gradient(ellipse_at_top_left,#f5eee280,transparent_60%)]
-          "
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,#f5eee280,transparent_60%)]"
         />
 
         <div className="grid gap-7 md:grid-cols-2 md:gap-10 lg:gap-16">
@@ -105,10 +97,7 @@ export default function OurPurpose() {
               <span className="h-px w-9 bg-[#b38b4d]" />
 
               <span
-                className="
-                  text-[10px] font-bold uppercase
-                  tracking-[0.22em] text-[#a27c43]
-                "
+                className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#a27c43]"
               >
                 The purpose behind AB Collections
               </span>
@@ -117,11 +106,7 @@ export default function OurPurpose() {
             <motion.h2
               id="our-purpose-title"
               variants={reveal}
-              className="
-                text-[clamp(30px,4vw,49px)]!
-                font-extrabold! leading-[1.12]!
-                tracking-[-0.045em]! text-[#20211e]
-              "
+              className="text-[clamp(30px,4vw,49px)]! font-extrabold! leading-[1.12]! tracking-[-0.045em]! text-[#20211e]"
             >
               Small upgrades.
               <br />
@@ -131,20 +116,14 @@ export default function OurPurpose() {
 
                 <span
                   aria-hidden="true"
-                  className="
-                    absolute -bottom-2 left-0 h-px w-full
-                    bg-gradient-to-r from-[#b38b4d]/50 to-transparent
-                  "
+                  className="absolute -bottom-2 left-0 h-px w-full bg-gradient-to-r from-[#b38b4d]/50 to-transparent"
                 />
               </span>
             </motion.h2>
 
             <motion.p
               variants={reveal}
-              className="
-                mt-7 max-w-sm text-[13px]
-                leading-relaxed text-[#817a70]
-              "
+              className="max-w-sm text-[13px] leading-relaxed text-[#817a70]"
             >
               Thoughtful essentials for the devices you use every day.
             </motion.p>
@@ -152,10 +131,7 @@ export default function OurPurpose() {
 
           <motion.div
             variants={stagger}
-            className="
-              flex flex-col justify-center gap-4
-              md:border-l md:border-[#eae2d6] md:pl-8 lg:pl-12
-            "
+            className="flex flex-col justify-center gap-4 md:border-l md:border-[#eae2d6] md:pl-8 lg:pl-12"
           >
             <motion.p
               variants={reveal}
@@ -180,29 +156,12 @@ export default function OurPurpose() {
             <motion.div variants={reveal} className="mt-1">
               <Link
                 href="/shop"
-                className="
-                  group/link inline-flex min-h-11 items-center gap-3
-                  rounded-full border border-white bg-[#faf8f4]
-                  py-2 pl-5 pr-2
-                  text-[12px] font-semibold text-[#574733]
-                  shadow-[3px_4px_9px_#86714e15,-3px_-3px_8px_#ffffff]
-                  transition-shadow
-                  hover:shadow-[4px_6px_12px_#86714e25]
-                  focus-visible:outline-2
-                  focus-visible:outline-offset-4
-                  focus-visible:outline-[#b38b4d]
-                "
+                className="group/link inline-flex min-h-11 items-center gap-3 rounded-full border border-white bg-[#faf8f4] py-2 pl-5 pr-2 text-[12px] font-semibold text-[#574733] shadow-[3px_4px_9px_#86714e15,-3px_-3px_8px_#ffffff] transition-shadow hover:shadow-[4px_6px_12px_#86714e25] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b38b4d]"
               >
                 Explore the collection
 
                 <span
-                  className="
-                    grid size-8 place-items-center rounded-full
-                    border border-[#ecdcc2] bg-[#f3e8d5]
-                    text-[#9a722f]
-                    transition-transform duration-200
-                    motion-safe:group-hover/link:rotate-45
-                  "
+                  className="grid size-8 place-items-center rounded-full border border-[#ecdcc2] bg-[#f3e8d5] text-[#9a722f] transition-transform duration-200 motion-safe:group-hover/link:rotate-45"
                 >
                   <LuArrowUpRight size={16} aria-hidden="true" />
                 </span>
@@ -214,19 +173,12 @@ export default function OurPurpose() {
         <motion.div
           variants={reveal}
           aria-hidden="true"
-          className="
-            my-7 h-px sm:my-9
-            bg-gradient-to-r from-transparent
-            via-[#dbc7a6] to-transparent
-          "
+          className="my-7 h-px sm:my-9 bg-gradient-to-r from-transparent via-[#dbc7a6] to-transparent"
         />
 
         <motion.ul
           variants={stagger}
-          className="
-            m-0! grid list-none grid-cols-2
-            gap-3 p-0! sm:grid-cols-5 sm:gap-4
-          "
+          className="m-0! grid list-none grid-cols-2 gap-3 p-0! sm:grid-cols-5 sm:gap-4"
         >
           {devices.map(({ title, description, icon: Icon }, index) => (
             <motion.li
@@ -251,14 +203,7 @@ export default function OurPurpose() {
               `}
             >
               <div
-                className="
-                  mb-3 grid size-12 place-items-center
-                  rounded-[15px] border border-[#fffdf8]
-                  bg-[#f5efe4] text-[#a78043]
-                  shadow-[inset_2px_2px_5px_#9574451a,inset_-3px_-3px_7px_#ffffff]
-                  transition-colors duration-200
-                  group-hover/device:bg-[#eee3cf]
-                "
+                className="mb-3 grid size-12 place-items-center rounded-[15px] border border-[#fffdf8] bg-[#f5efe4] text-[#a78043] shadow-[inset_2px_2px_5px_#9574451a,inset_-3px_-3px_7px_#ffffff] transition-colors duration-200 group-hover/device:bg-[#eee3cf]"
               >
                 <Icon size={23} strokeWidth={1.5} aria-hidden="true" />
               </div>

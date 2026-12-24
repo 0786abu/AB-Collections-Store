@@ -8,6 +8,7 @@ export default function ProfileSummary() {
   const dispatch = useAppDispatch();
   const user = useCurrentUser();
   const uploading = useAppSelector((s) => s.auth.uploadloading);
+  if (!user) return null;
   return (
     <section className="soft-panel p-6 text-center">
       <div className="relative mx-auto w-28 h-28 rounded-full bg-[#f1e4ce] flex items-center justify-center gold-text text-4xl font-bold overflow-hidden">
@@ -28,11 +29,9 @@ export default function ProfileSummary() {
             .join('')
         )}
       </div>
-      <h3 className="text-xl! mt-5">{user.name}</h3>
-      <span className="pill tinted text-[10px]! mt-2">
-        {user.id === 'sample-user' ? 'Sample account' : 'Your account'}
-      </span>
-      <p className="muted text-xs mt-2 mb-4">{user.email}</p>
+      <h3 className="text-xl!">{user.name}</h3>
+      <span className="pill tinted text-[10px]! mt-2">Your account</span>
+      <p className="muted text-xs my-3!">{user.email}</p>
       <label className="neu-button small cursor-pointer">
         <LuCamera size={15} />
         {uploading ? 'Uploading…' : 'Change photo'}
@@ -40,13 +39,14 @@ export default function ProfileSummary() {
           type="file"
           className="sr-only"
           accept="image/png,image/jpeg,image/webp"
+          disabled={uploading}
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) dispatch(UploadAvatar(file));
           }}
         />
       </label>
-      <p className="muted text-[9px] mt-3">JPG, PNG or WebP. Up to 2 MB.</p>
+      <p className="muted text-[9px] mt-3!">JPG, PNG or WebP. Up to 2 MB.</p>
     </section>
   );
 }

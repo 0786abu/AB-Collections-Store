@@ -80,16 +80,12 @@ function ContentHeading({
       </span>
 
       <h2
-        className="
-          mt-2 text-[22px]! font-extrabold!
-          leading-tight! tracking-[-0.035em]!
-          text-[#35362f] sm:text-[25px]!
-        "
+        className="text-[22px]! font-extrabold! leading-tight! tracking-[-0.035em]! text-[#35362f] sm:text-[25px]!"
       >
         {title}
       </h2>
 
-      <p className="mt-3 whitespace-pre-line text-[12px] leading-[1.85] text-[#827c72] sm:text-[13px]">
+      <p className="whitespace-pre-line text-[12px] leading-[1.85] text-[#827c72] sm:text-[13px]">
         {text}
       </p>
     </div>
@@ -171,11 +167,7 @@ export default function ProductInformation({
 
   return (
     <section
-      className="
-        mt-8 overflow-hidden rounded-[26px]
-        border border-[#eae2d6] bg-white
-        shadow-[0_8px_26px_rgba(96,75,44,0.04)]
-      "
+      className="mt-8 overflow-hidden rounded-[26px] border border-[#eae2d6] bg-white shadow-[0_8px_26px_rgba(96,75,44,0.04)]"
     >
       {/* Responsive tab navigation */}
       <div className="border-b border-[#ece4d8] bg-[#f8f5ef] p-2 sm:p-3">
@@ -183,11 +175,7 @@ export default function ProductInformation({
           role="tablist"
           aria-label="Product information"
           aria-orientation="horizontal"
-          className="
-            flex gap-1.5 overflow-x-auto
-            [scrollbar-width:none]
-            [&::-webkit-scrollbar]:hidden
-          "
+          className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map(({ id: key, label, icon: Icon }, index) => (
             <button
@@ -207,7 +195,7 @@ export default function ProductInformation({
                 flex min-h-11 min-w-max flex-1
                 items-center justify-center gap-2
                 rounded-full border px-4
-                text-[11px] font-semibold sm:text-[12px]
+
                 transition-colors
                 focus-visible:outline-2
                 focus-visible:outline-offset-[-2px]
@@ -249,12 +237,7 @@ export default function ProductInformation({
                   {p.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="
-                        inline-flex items-center gap-1.5
-                        rounded-full border border-[#e8dcc8]
-                        bg-[#fbf6ec] px-3 py-1.5
-                        text-[10px] font-medium text-[#937143]
-                      "
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e8dcc8] bg-[#fbf6ec] px-3 py-1.5 text-[10px] font-medium text-[#937143]"
                     >
                       <LuCheck size={12} aria-hidden="true" />
                       {tag}
@@ -285,7 +268,7 @@ export default function ProductInformation({
               </dl>
 
               {p.condition === 'Pre-owned' && (
-                <p className="mt-4 rounded-xl border border-[#eadcc3] bg-[#fcf6eb] p-4 text-[11px] leading-relaxed text-[#947444]">
+                <p className="rounded-xl border border-[#eadcc3] bg-[#fcf6eb] p-4 text-[11px] leading-relaxed text-[#947444]">
                   This item is pre-owned. Contact us for details about
                   wear or included accessories before choosing.
                 </p>
@@ -309,11 +292,11 @@ export default function ProductInformation({
                   Thoughtfully chosen
                 </span>
 
-                <p className="mt-2 text-[18px] font-bold tracking-[-0.03em] text-[#424138]">
+                <p className="text-[18px] font-bold tracking-[-0.03em] text-[#424138]">
                   Small details. Better everyday.
                 </p>
 
-                <p className="mt-2 text-[11px] leading-relaxed text-[#888074]">
+                <p className="text-[11px] leading-relaxed text-[#888074]">
                   A closer look at the essentials for your daily setup.
                 </p>
               </figcaption>
@@ -370,7 +353,7 @@ export default function ProductInformation({
                 <LuCircleHelp size={21} aria-hidden="true" />
               </span>
 
-              <h3 className="mt-4 text-[17px]! font-bold! text-[#414138]">
+              <h3 className="text-[17px]! font-bold! text-[#414138]">
                 Before you choose.
               </h3>
 
@@ -404,11 +387,7 @@ export default function ProductInformation({
           aria-labelledby={`${id}-tab-reviews`}
           hidden={tab !== 'reviews'}
           tabIndex={0}
-          className="
-            focus-visible:outline-[#b38b4d]
-            [&>section]:mt-0
-            [&>section]:scroll-mt-28
-          "
+          className="focus-visible:outline-[#b38b4d] [&>section]:mt-0 [&>section]:scroll-mt-28"
         >
           <ReviewsSection key={p.id} product={p} />
         </section>
@@ -448,11 +427,11 @@ export default function ProductInformation({
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-[17px]! font-bold! tracking-[-0.025em]! text-[#414138]">
+                <h3 className="text-[17px]! font-bold! tracking-[-0.025em]! text-[#414138]">
                   {title}
                 </h3>
 
-                <p className="mt-3 text-[11px] leading-[1.8] text-[#8b8173]">
+                <p className="text-[11px] leading-[1.8] text-[#8b8173]">
                   {text}
                 </p>
 
@@ -463,7 +442,7 @@ export default function ProductInformation({
             ))}
           </div>
 
-          <p className="mt-5 rounded-xl border border-[#eee5d6] bg-[#fdfaf5] px-4 py-3 text-[11px] leading-relaxed text-[#887b67]">
+          <p className="rounded-xl border border-[#eee5d6] bg-[#fdfaf5] px-4 py-3 text-[11px] leading-relaxed text-[#887b67]">
             Delivery charges are not reduced by product discounts,
             bundle savings or coupons. Review your delivery selection
             and total at checkout.
@@ -473,13 +452,7 @@ export default function ProductInformation({
         {/* Contextual help */}
         {tab !== 'reviews' && (
           <div
-            className="
-              mt-6 flex flex-col gap-4
-              rounded-[20px] border border-[#e9dfce]
-              bg-[linear-gradient(120deg,#faf6ee,#fffdf9)]
-              p-4 sm:flex-row sm:items-center
-              sm:justify-between sm:p-5
-            "
+            className="mt-6 flex flex-col gap-4 rounded-[20px] border border-[#e9dfce] bg-[linear-gradient(120deg,#faf6ee,#fffdf9)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
           >
             <div className="flex min-w-0 items-center gap-3">
               <span className={iconSurface}>
@@ -491,7 +464,7 @@ export default function ProductInformation({
                   Need help choosing?
                 </h3>
 
-                <p className="mt-1 text-[11px] leading-relaxed text-[#8a8071]">
+                <p className="text-[11px] leading-relaxed text-[#8a8071]">
                   Tell us your device model and the accessory you need.
                 </p>
               </div>
@@ -501,10 +474,7 @@ export default function ProductInformation({
               href="/contact"
               size="small"
               variant="gold"
-              className="
-                min-h-10 shrink-0 justify-center!
-                rounded-full! px-4! max-sm:w-full
-              "
+              className="shrink-0 justify-center! rounded-full! px-4! max-sm:w-full"
             >
               Ask us <LuArrowRight size={14} aria-hidden="true" />
             </Button>

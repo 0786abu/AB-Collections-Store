@@ -204,13 +204,7 @@ export default function HeroSection() {
       <section
         aria-label="Featured products"
         aria-roledescription="carousel"
-        className="
-          relative isolate
-          -mt-[var(--navbar-offset,0px)]
-          overflow-hidden bg-white
-          pt-[calc(var(--navbar-offset,104px)_+_12px)]
-          text-[#171a20]
-        "
+        className="relative isolate -mt-[var(--navbar-offset,0px)] overflow-hidden bg-white pt-[calc(var(--navbar-offset,104px)_+_12px)] text-[#171a20]"
         onPointerEnter={(event) => {
           if (event.pointerType === 'mouse') {
             setHover(true);
@@ -228,26 +222,14 @@ export default function HeroSection() {
         }}
       >
         <div
-          className="
-            relative
-            pl-5 sm:pl-8 lg:pl-12 xl:pl-16
-          "
+          className="relative pl-5 sm:pl-8 lg:pl-12 xl:pl-16"
         >
           <div
-            className="
-              relative
-              md:min-h-[640px]
-              lg:min-h-[680px]
-              xl:min-h-[700px]
-            "
+            className="relative md:min-h-[640px] lg:min-h-[680px] xl:min-h-[700px]"
           >
             {/* Product content */}
             <div
-              className="
-                relative z-20 w-full pt-5
-                md:w-[52%] md:pt-10 md:pb-28
-                xl:w-[54%]
-              "
+              className="relative z-20 w-full pt-5 md:w-[52%] md:pt-10 md:pb-28 xl:w-[54%]"
               aria-live={paused ? 'polite' : 'off'}
             >
               <AnimatePresence mode="wait">
@@ -269,13 +251,7 @@ export default function HeroSection() {
                 >
                   <Reveal>
                     <span
-                      className="
-                        inline-flex max-w-full
-                        rounded-full bg-[#f7efe3]
-                        px-4 py-2 text-[10px] font-bold
-                        tracking-[0.18em] text-[#956729] uppercase
-                        sm:px-5 sm:text-[11px]
-                      "
+                      className="inline-flex max-w-full rounded-full bg-[#f7efe3] px-4 py-2 text-[10px] font-bold tracking-[0.18em] text-[#956729] uppercase sm:px-5 sm:text-[11px]"
                     >
                       {s.eyebrow}
                     </span>
@@ -284,22 +260,13 @@ export default function HeroSection() {
                   {/* Each headline line reveals independently. */}
                   <div className="mt-5 sm:mt-6">
                     <h1
-                      className="
-                        text-[clamp(2.4rem,9.7vw,3.8rem)]!
-                        leading-[1.04]! font-extrabold!
-                        tracking-[-0.065em]!
-                        md:text-[clamp(2.65rem,5.4vw,4.75rem)]!
-                        xl:text-[5rem]!
-                      "
+                      className="text-[clamp(2.4rem,9.7vw,3.8rem)]! leading-[1.04]! font-extrabold! tracking-[-0.065em]! md:text-[clamp(2.65rem,5.4vw,4.75rem)]! xl:text-[5rem]!"
                     >
                       {[s.line1, s.line2, s.accent].map(
                         (line, lineIndex) => (
                           <span
                             key={lineIndex}
-                            className="
-                              -mb-[0.08em] block
-                              overflow-hidden pb-[0.08em]
-                            "
+                            className="-mb-[0.08em] block overflow-hidden pb-[0.08em]"
                           >
                             <m.span
                               className="block"
@@ -336,10 +303,7 @@ export default function HeroSection() {
                     className="mt-5 max-w-[420px]"
                   >
                     <p
-                      className="
-                        text-sm leading-relaxed text-[#777b83]
-                        sm:text-base lg:text-lg
-                      "
+                      className="text-sm leading-relaxed text-[#777b83] sm:text-base lg:text-lg"
                     >
                       {s.description}
                     </p>
@@ -347,28 +311,17 @@ export default function HeroSection() {
 
                   <Reveal delay={210} className="mt-7 sm:mt-8">
                     <div
-                      className="
-                        flex flex-wrap items-center
-                        gap-x-3 gap-y-2
-                      "
+                      className="flex flex-wrap items-center gap-x-3 gap-y-2"
                     >
                       <h2
-                        className="
-                          max-w-[430px]
-                          text-base! leading-snug! font-semibold!
-                          tracking-[-0.025em]! lg:text-xl!
-                        "
+                        className="max-w-[430px] text-base! leading-snug! font-semibold! tracking-[-0.025em]! lg:text-xl!"
                       >
                         {p.name}
                       </h2>
 
                       {p.condition === 'Pre-owned' && (
                         <span
-                          className="
-                            rounded-full border border-[#e6d8bf]
-                            bg-[#faf4e9] px-2.5 py-1
-                            text-[10px] font-semibold text-[#8e6b35]
-                          "
+                          className="rounded-full border border-[#e6d8bf] bg-[#faf4e9] px-2.5 py-1 text-[10px] font-semibold text-[#8e6b35]"
                         >
                           Pre-owned
                         </span>
@@ -376,17 +329,10 @@ export default function HeroSection() {
                     </div>
 
                     <div
-                      className="
-                        mt-2 flex flex-wrap items-center
-                        gap-x-3 gap-y-2
-                      "
+                      className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2"
                     >
                       <strong
-                        className="
-                          text-[32px] leading-tight font-extrabold
-                          tracking-[-0.045em] text-[#956729]
-                          sm:text-[38px] lg:text-[44px]
-                        "
+                        className="text-[32px] leading-tight font-extrabold tracking-[-0.045em] text-[#956729] sm:text-[38px] lg:text-[44px]"
                       >
                         {money(p.price)}
                       </strong>
@@ -394,21 +340,13 @@ export default function HeroSection() {
                       {discount > 0 && p.originalPrice && (
                         <>
                           <span
-                            className="
-                              text-sm text-[#91949b]
-                              line-through decoration-1
-                              lg:text-base
-                            "
+                            className="text-sm text-[#91949b] line-through decoration-1 lg:text-base"
                           >
                             {money(p.originalPrice)}
                           </span>
 
                           <span
-                            className="
-                              rounded-full bg-[#f7ecdc]
-                              px-3 py-1.5
-                              text-[11px] font-bold text-[#946125]
-                            "
+                            className="rounded-full bg-[#f7ecdc] px-3 py-1.5 text-[11px] font-bold text-[#946125]"
                           >
                             {discount}% OFF
                           </span>
@@ -419,40 +357,18 @@ export default function HeroSection() {
 
                   <Reveal
                     delay={280}
-                    className="
-                      mt-6 flex flex-col gap-3
-                      min-[380px]:flex-row
-                      md:flex-col lg:flex-row
-                    "
+                    className="mt-6 flex flex-col gap-3 min-[380px]:flex-row md:flex-col lg:flex-row"
                   >
                     <MotionLink
                       {...interaction}
                       href={`/product/${p.slug}`}
-                      className="
-                        group inline-flex min-h-13
-                        items-center justify-center gap-2
-                        rounded-full border border-[#c39b62]
-                        bg-gradient-to-br
-                        from-[#c49a62] via-[#b38b4d] to-[#956729]
-                        px-4 py-3.5 text-xs font-bold text-white
-                        shadow-[inset_0_2px_2px_#ffffff70,0_9px_22px_#95672926]
-                        transition-shadow duration-300
-                        hover:shadow-[inset_0_2px_2px_#ffffff70,0_13px_28px_#95672940]
-                        min-[380px]:flex-1
-                        motion-reduce:transition-none
-                        md:w-fit md:flex-none
-                        lg:px-7 lg:text-[13px]
-                      "
+                      className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-[#c39b62] bg-gradient-to-br from-[#c49a62] via-[#b38b4d] to-[#956729] px-4 py-3.5 text-xs font-bold text-white shadow-[inset_0_2px_2px_#ffffff70,0_9px_22px_#95672926] transition-shadow duration-300 hover:shadow-[inset_0_2px_2px_#ffffff70,0_13px_28px_#95672940] min-[380px]:flex-1 motion-reduce:transition-none md:w-fit md:flex-none lg:px-7 lg:text-[13px]"
                     >
                       Shop this product
 
                       <LuArrowRight
                         aria-hidden="true"
-                        className="
-                          size-4 shrink-0
-                          transition-transform duration-300
-                          motion-safe:group-hover:translate-x-1
-                        "
+                        className="size-4 shrink-0 transition-transform duration-300 motion-safe:group-hover:translate-x-1"
                       />
                     </MotionLink>
 
@@ -461,20 +377,7 @@ export default function HeroSection() {
                       href={`/shop?category=${encodeURIComponent(
                         s.category,
                       )}`}
-                      className="
-                        inline-flex min-h-13
-                        items-center justify-center
-                        rounded-full border border-[#e8e3da]
-                        bg-gradient-to-br from-white to-[#f7f4ef]
-                        px-4 py-3.5 text-xs font-bold text-[#25282d]
-                        shadow-[5px_5px_16px_#ded8cf55,-5px_-5px_14px_#ffffff]
-                        transition-shadow duration-300
-                        hover:shadow-[7px_7px_20px_#ded8cf88,-5px_-5px_14px_#ffffff]
-                        min-[380px]:flex-1
-                        motion-reduce:transition-none
-                        md:w-fit md:flex-none
-                        lg:px-7 lg:text-[13px]
-                      "
+                      className="inline-flex min-h-13 items-center justify-center rounded-full border border-[#e8e3da] bg-gradient-to-br from-white to-[#f7f4ef] px-4 py-3.5 text-xs font-bold text-[#25282d] shadow-[5px_5px_16px_#ded8cf55,-5px_-5px_14px_#ffffff] transition-shadow duration-300 hover:shadow-[7px_7px_20px_#ded8cf88,-5px_-5px_14px_#ffffff] min-[380px]:flex-1 motion-reduce:transition-none md:w-fit md:flex-none lg:px-7 lg:text-[13px]"
                     >
                       Explore {s.category.toLowerCase()}
                     </MotionLink>
@@ -486,12 +389,7 @@ export default function HeroSection() {
             {/* Responsive background artwork */}
             <div
               aria-hidden="true"
-              className="
-                pointer-events-none relative z-0
-                -mx-5 mt-2 aspect-[1.05/1]
-                sm:-mx-8
-                md:absolute md:inset-0 md:m-0 md:aspect-auto
-              "
+              className="pointer-events-none relative z-0 -mx-5 mt-2 aspect-[1.05/1] sm:-mx-8 md:absolute md:inset-0 md:m-0 md:aspect-auto"
             >
               <m.div
                 style={imageMask}
@@ -505,13 +403,7 @@ export default function HeroSection() {
                   duration: reducedMotion ? 0 : 0.95,
                   ease: EASE,
                 }}
-                className="
-                  absolute top-0 right-0
-                  aspect-[3/2] w-[145%]
-                  md:top-auto md:bottom-0
-                  md:w-[115%] md:max-w-[1120px]
-                  lg:w-[105%] xl:w-full
-                "
+                className="absolute top-0 right-0 aspect-[3/2] w-[145%] md:top-auto md:bottom-0 md:w-[115%] md:max-w-[1120px] lg:w-[105%] xl:w-full"
               >
                 {slides.map((slide, i) => (
                   <m.div
@@ -555,35 +447,20 @@ export default function HeroSection() {
               {/* Product specification */}
               <div
                 key={s.id}
-                className="
-                  absolute top-7 right-5 z-10 max-w-[72%]
-                  sm:right-8 md:top-12 md:right-0
-                "
+                className="absolute top-7 right-5 z-10 max-w-[72%] sm:right-8 md:top-12 md:right-0"
               >
                 <Reveal delay={350}>
                   <div
-                    className="
-                      inline-flex items-center gap-2
-                      rounded-full border border-white/90
-                      bg-white/75 py-2 pr-4 pl-2
-                      shadow-[0_8px_30px_#77624812,inset_0_1px_0_#ffffff]
-                      backdrop-blur-md
-                    "
+                    className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/75 py-2 pr-4 pl-2 shadow-[0_8px_30px_#77624812,inset_0_1px_0_#ffffff] backdrop-blur-md"
                   >
                     <span
-                      className="
-                        grid size-8 shrink-0 place-items-center
-                        rounded-full bg-[#f7efe3] text-[#a77736]
-                      "
+                      className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f7efe3] text-[#a77736]"
                     >
                       <LuZap size={17} />
                     </span>
 
                     <span
-                      className="
-                        text-xs font-semibold text-[#3b342a]
-                        sm:text-sm
-                      "
+                      className="text-xs font-semibold text-[#3b342a] sm:text-sm"
                     >
                       {p.specs['Key detail'] || s.category}
                     </span>
@@ -595,25 +472,13 @@ export default function HeroSection() {
 
           {/* Slider controls and thumbnails */}
           <div
-            className="
-              relative z-30 -mt-10
-              flex flex-col-reverse gap-5 pb-7
-              md:-mt-20 md:min-h-20 md:flex-row
-              md:items-center md:justify-between
-              md:gap-4 md:pb-5
-            "
+            className="relative z-30 -mt-10 flex flex-col-reverse gap-5 pb-7 md:-mt-20 md:min-h-20 md:flex-row md:items-center md:justify-between md:gap-4 md:pb-5"
           >
             <div
-              className="
-                flex flex-wrap items-center gap-2.5
-                sm:gap-3
-              "
+              className="flex flex-wrap items-center gap-2.5 sm:gap-3"
             >
               <span
-                className="
-                  mr-1 text-xs font-bold
-                  text-[#292a2d] tabular-nums
-                "
+                className="mr-1 text-xs font-bold text-[#292a2d] tabular-nums"
               >
                 {String(index + 1).padStart(2, '0')}{' '}
 
@@ -630,10 +495,7 @@ export default function HeroSection() {
                     aria-label={`Show featured product ${i + 1}`}
                     aria-pressed={index === i}
                     onClick={() => setIndex(i)}
-                    className="
-                      group flex h-11 w-6
-                      items-center justify-center
-                    "
+                    className="group flex h-11 w-6 items-center justify-center"
                   >
                     <span
                       className={`

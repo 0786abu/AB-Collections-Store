@@ -1,5 +1,5 @@
-"use client";
-import { useState } from "react";
+'use client';
+import { useState } from 'react';
 import {
   LuPackage,
   LuCheck,
@@ -8,44 +8,60 @@ import {
   LuGrid2X2,
   LuList,
   LuArchive,
-} from "react-icons/lu";
-import { useAdminDispatch, useAdminSelector } from "@/redux/admin/hooks";
-import { PublishProducts } from "@/redux/admin/actions/adminActions";
-import PageHeader from "../ui/PageHeader";
-import Button from "../ui/Button";
-import StatCard from "../ui/StatCard";
-import Panel from "../ui/Panel";
-import { Field, Select } from "../ui/Fields";
-import Pagination from "../ui/Pagination";
-import Modal from "../ui/Modal";
-import ProductsTable from "./ProductsTable";
-import ProductQuickView from "./ProductQuickView";
-import type { AdminProduct } from "../lib/types";
+} from 'react-icons/lu';
+import { useAdminDispatch, useAdminSelector } from '@/redux/admin/hooks';
+import { DeleteProduct, GetProducts, PublishProducts } from '@/redux/admin/actions/adminActions';
+import PageHeader from '../ui/PageHeader';
+import Button from '../ui/Button';
+import StatCard from '../ui/StatCard';
+import Panel from '../ui/Panel';
+import { Field, Select } from '../ui/Fields';
+import Pagination from '../ui/Pagination';
+import Modal from '../ui/Modal';
+import ProductsTable from './ProductsTable';
+import ProductQuickView from './ProductQuickView';
+import type { AdminProduct } from '../lib/types';
 export default function ProductsPage() {
   const state = useAdminSelector((s) => s.admin);
   const dispatch = useAdminDispatch();
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
-  const [brand, setBrand] = useState("All");
-  const [condition, setCondition] = useState("All");
-  const [status, setStatus] = useState("All");
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [brand, setBrand] = useState('All');
+  const [condition, setCondition] = useState('All');
+  const [status, setStatus] = useState('All');
   const [grid, setGrid] = useState(false);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [preview, setPreview] = useState<AdminProduct | null>(null);
+  const [deleting, setDeleting] = useState<AdminProduct | null>(null);
+  async function handleDelete() {
+    if (deleting && (await dispatch(DeleteProduct(deleting)))) {
+      setSelected((ids) => ids.filter((id) => id !== deleting.id));
+      setDeleting(null);
+    }
+  }
   const [archive, setArchive] = useState<string[]>([]);
   const rows = state.products.filter(
     (p) =>
       `${p.name} ${p.sku}`.toLowerCase().includes(query.toLowerCase()) &&
-      (category === "All" || p.category === category) &&
-      (brand === "All" || p.brand === brand) &&
-      (condition === "All" || p.condition === condition) &&
-      (status === "All" || p.publication === status),
+      (category === 'All' || p.category === category) &&
+      (brand === 'All' || p.brand === brand) &&
+      (condition === 'All' || p.condition === condition) &&
+      (status === 'All' || p.publication === status),
   );
   const size = grid ? 9 : 8;
   const current = Math.min(page, Math.max(1, Math.ceil(rows.length / size)));
   return (
     <>
+      {state.error && (
+        <div role="alert" className="mb-4 text-red-700">
+          {state.error}{' '}
+          <Button small onClick={() => dispatch(GetProducts())}>
+            Reload products
+          </Button>
+        </div>
+      )}
+      {state.pending.products && <p role="status">Loading products…</p>}
       <PageHeader
         title="Your collection."
         subtitle="Manage the essentials your customers love."
@@ -58,21 +74,15 @@ export default function ProductsPage() {
         }
       />
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <StatCard
-          label="Products"
-          value={state.products.length}
-          icon={LuPackage}
-        />
+        <StatCard label="Products" value={state.products.length} icon={LuPackage} />
         <StatCard
           label="Published"
-          value={
-            state.products.filter((p) => p.publication === "Published").length
-          }
+          value={state.products.filter((p) => p.publication === 'Published').length}
           icon={LuCheck}
         />
         <StatCard
           label="Drafts"
-          value={state.products.filter((p) => p.publication === "Draft").length}
+          value={state.products.filter((p) => p.publication === 'Draft').length}
           icon={LuFileText}
         />
       </div>
@@ -96,8 +106,13 @@ export default function ProductsPage() {
             }}
           >
             <option value="All">All categories</option>
-            {state.categories.map((c) => (
-              <option key={c.id}>{c.name}</option>
+            {[
+              ...new Set([
+                ...state.categories.map((item) => item.name),
+                ...state.products.map((item) => item.category),
+              ]),
+            ].map((name) => (
+              <option key={name}>{name}</option>
             ))}
           </Select>
           <Select
@@ -109,8 +124,13 @@ export default function ProductsPage() {
             }}
           >
             <option value="All">All brands</option>
-            {state.brands.map((b) => (
-              <option key={b.id}>{b.name}</option>
+            {[
+              ...new Set([
+                ...state.brands.map((item) => item.name),
+                ...state.products.map((item) => item.brand),
+              ]),
+            ].map((name) => (
+              <option key={name}>{name}</option>
             ))}
           </Select>
           <Select
@@ -144,7 +164,7 @@ export default function ProductsPage() {
                 setGrid(true);
                 setPage(1);
               }}
-              variant={grid ? "gold" : "light"}
+              variant={grid ? 'gold' : 'light'}
               aria-label="Grid view"
             >
               <LuGrid2X2 size={16} />
@@ -154,7 +174,7 @@ export default function ProductsPage() {
                 setGrid(false);
                 setPage(1);
               }}
-              variant={!grid ? "gold" : "light"}
+              variant={!grid ? 'gold' : 'light'}
               aria-label="List view"
             >
               <LuList size={16} />
@@ -164,17 +184,14 @@ export default function ProductsPage() {
       </Panel>
       {selected.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#eee2ca] bg-[#fbf5e9] px-4 py-3">
-          <span className="text-[12px] text-[#977039]">
-            {selected.length} products selected
-          </span>
+          <span className="text-[12px] text-[#977039]">{selected.length} products selected</span>
           <div className="flex flex-wrap gap-2">
             <Button
               small
               variant="gold"
               loading={state.pending.publication}
               onClick={async () => {
-                if (await dispatch(PublishProducts(selected, "Published")))
-                  setSelected([]);
+                if (await dispatch(PublishProducts(selected, 'Published'))) setSelected([]);
               }}
             >
               Publish
@@ -196,41 +213,41 @@ export default function ProductsPage() {
           selected={selected}
           grid={grid}
           onSelect={(id) =>
-            setSelected((ids) =>
-              ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
-            )
+            setSelected((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]))
           }
+          onDelete={setDeleting}
           onArchive={(id) => setArchive([id])}
           onPreview={setPreview}
         />
-        <Pagination
-          count={rows.length}
-          page={current}
-          size={size}
-          onChange={setPage}
-        />
+        <Pagination count={rows.length} page={current} size={size} onChange={setPage} />
       </Panel>
       {preview && (
-        <ProductQuickView
-          key={preview.id}
-          product={preview}
-          onClose={() => setPreview(null)}
-        />
+        <ProductQuickView key={preview.id} product={preview} onClose={() => setPreview(null)} />
       )}
       <Modal
-        open={archive.length > 0}
-        onClose={() => setArchive([])}
-        title="Archive products?"
+        open={!!deleting}
+        onClose={() => {
+          if (!state.pending.deleteProduct) setDeleting(null);
+        }}
+        title="Delete product?"
       >
-        <p className="mb-5 text-[12px] leading-6 text-[#888071]">
-          {archive.length} products will be hidden from new purchases. Existing
-          order records will remain available.
+        <p className="mb-4 text-sm">
+          Delete {deleting?.name}? This permanently removes the product and its product images.
+        </p>
+        <Button variant="danger" loading={state.pending.deleteProduct} onClick={handleDelete}>
+          Delete product
+        </Button>
+      </Modal>
+      <Modal open={archive.length > 0} onClose={() => setArchive([])} title="Archive products?">
+        <p className="text-[12px] leading-6 text-[#888071]">
+          {archive.length} products will be hidden from new purchases. Existing order records will
+          remain available.
         </p>
         <Button
           variant="gold"
           loading={state.pending.publication}
           onClick={async () => {
-            if (await dispatch(PublishProducts(archive, "Archived"))) {
+            if (await dispatch(PublishProducts(archive, 'Archived'))) {
               setArchive([]);
               setSelected([]);
             }

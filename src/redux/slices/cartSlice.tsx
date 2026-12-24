@@ -1,7 +1,15 @@
+import { calculateCart } from '@/lib/pricing';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { CartLine, Coupon } from '@/types';
+import type { CartLine, Coupon, Product } from '@/types';
 const initialState = {
   lines: [] as CartLine[],
+  products: [] as Product[],
+  lineProducts: {} as Record<string, Product[]>,
+  summary: calculateCart([], []),
+  limits: {} as Record<string, number>,
+  version: 0,
+  checkoutOrder: null as string | null,
+  pending: {} as Record<string, boolean>,
   coupon: null as Coupon | null,
   loading: false,
   error: null as string | null,
@@ -10,6 +18,34 @@ const cartSlice = createSlice({
   name: 'Cart',
   initialState,
   reducers: {
+    receiveCart: (
+      state,
+      action: PayloadAction<{
+        lines: CartLine[];
+        lineProducts: Record<string, Product[]>;
+        summary: ReturnType<typeof calculateCart>;
+        products: Product[];
+        coupon: Coupon | null;
+        limits: Record<string, number>;
+        version: number;
+        checkoutOrder?: string | null;
+      }>,
+    ) => {
+      if (action.payload.version < state.version) return;
+      state.lines = action.payload.lines;
+      state.products = action.payload.products;
+      state.lineProducts = action.payload.lineProducts;
+      state.summary = action.payload.summary;
+      state.coupon = action.payload.coupon;
+      state.limits = action.payload.limits;
+      state.version = action.payload.version;
+      state.checkoutOrder = action.payload.checkoutOrder || null;
+      state.error = null;
+    },
+    setCartPending: (state, action: PayloadAction<{ key: string; value: boolean }>) => {
+      state.pending[action.payload.key] = action.payload.value;
+      state.loading = Object.values(state.pending).some(Boolean);
+    },
     setCart: (state, action: PayloadAction<CartLine[]>) => {
       state.lines = action.payload;
       state.error = null;
@@ -44,6 +80,12 @@ const cartSlice = createSlice({
       state.error = action.payload;
     },
     clearCart: (state) => {
+      state.products = [];
+      state.lineProducts = {};
+      state.limits = {};
+      state.version = 0;
+      state.checkoutOrder = null;
+      state.summary = calculateCart([], []);
       state.lines = [];
       state.coupon = null;
     },
@@ -51,6 +93,8 @@ const cartSlice = createSlice({
 });
 export const {
   setCart,
+  receiveCart,
+  setCartPending,
   addCartLine,
   replaceCartLine,
   removeCartLine,

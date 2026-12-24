@@ -6,7 +6,7 @@ import OurPrinciples from '@/components/about/OurPrinciples';
 export const metadata = { title: 'Our story' };
 export default function AboutPage() {
   return (
-    <div className="container">
+    <div className="site-container">
       <Breadcrumbs items={[{ label: 'About us' }]} />
       <AboutHero />
       <OurPurpose />

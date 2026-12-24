@@ -1,26 +1,25 @@
 import { notFound } from 'next/navigation';
-import { products, getProduct } from '@/data/products';
+import { getProductDetail, getPublicProduct } from '@/backend/products';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductPurchase from '@/components/product/ProductPurchase';
 import ProductInformation from '@/components/product/ProductInformation';
 import SetupBundle from '@/components/product/SetupBundle';
-import ReviewsSection from '@/components/product/ReviewsSection';
 import RelatedProducts from '@/components/product/RelatedProducts';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = await getPublicProduct(slug);
   return { title: p?.name ?? 'Product', description: p?.description };
 }
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getProduct(slug);
-  if (!p) notFound();
+  const detail = await getProductDetail(slug);
+  if (!detail) notFound();
+  const { product: p, partner, relatedProducts } = detail;
   return (
-    <div className="container">
+    <div className="site-container">
       <Breadcrumbs
         items={[
           { label: 'Shop', href: '/shop' },
@@ -33,9 +32,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <ProductPurchase product={p} />
       </div>
       <ProductInformation product={p} />
-      <SetupBundle product={p} />
-      {/* <ReviewsSection product={p} /> */}
-      <RelatedProducts product={p} />
+      <SetupBundle product={p} partner={partner} />
+      <RelatedProducts products={relatedProducts} />
     </div>
   );
 }

@@ -1,15 +1,11 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import {
-  LuSearch,
-  LuArrowRight,
-  LuMessagesSquare,
-} from 'react-icons/lu';
-import { useAppSelector } from '@/redux/hooks';
-import { products } from '@/data/products';
+import { LuSearch, LuArrowRight, LuMessagesSquare } from 'react-icons/lu';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setBundleSelection } from '@/redux/slices/bundleSlice';
 import { filterProducts, DEFAULT_FILTERS } from '@/lib/catalog';
-import type { SortOrder } from '@/types';
+import type { Product, SortOrder } from '@/types';
 import BundleSlots from './BundleSlots';
 import BundleMilestones from './BundleMilestones';
 import BundleSummary from './BundleSummary';
@@ -18,8 +14,13 @@ import Faq from '../shared/Faq';
 import Button from '../ui/Button';
 import Breadcrumbs from '../ui/Breadcrumbs';
 
-export default function BundleBuilder() {
+export default function BundleBuilder({ products }: { products: Product[] }) {
+  const dispatch = useAppDispatch();
   const selected = useAppSelector((s) => s.bundle.selectedIds);
+  useEffect(() => {
+    const valid = selected.filter((id) => products.some((product) => product.id === id));
+    if (valid.length !== selected.length) dispatch(setBundleSelection(valid));
+  }, [products, selected, dispatch]);
   const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortOrder>('recommended');
@@ -32,17 +33,10 @@ export default function BundleBuilder() {
         { ...DEFAULT_FILTERS, query, category },
         sort,
       ),
-    [query, category, sort],
+    [products, query, category, sort],
   );
   const rest = list.filter((p) => !selected.includes(p.id));
-  const recommended =
-    sort === 'recommended'
-      ? [
-          ...['p006', 'p005', 'p004'].flatMap((id) => rest.filter((p) => p.id === id)),
-          ...rest.filter((p) => !['p006', 'p005', 'p004'].includes(p.id)),
-        ]
-      : rest;
-  const selectedFirst = [...list.filter((p) => selected.includes(p.id)), ...recommended];
+  const selectedFirst = [...list.filter((p) => selected.includes(p.id)), ...rest];
   return (
     <>
       <section
@@ -52,10 +46,7 @@ export default function BundleBuilder() {
         {/* Subtle background artwork */}
         <div
           aria-hidden="true"
-          className="
-      pointer-events-none absolute inset-y-0 right-0
-      -z-10 hidden w-[48%] md:block
-    "
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[48%] md:block"
         >
           <Image
             src="/images/editorial/bundle.webp"
@@ -66,34 +57,19 @@ export default function BundleBuilder() {
             className="object-cover object-right opacity-20"
           />
 
-          <div
-            className="
-        absolute inset-0
-        bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.5)_55%,rgba(255,255,255,0.15)_100%)]
-      "
-          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.5)_55%,rgba(255,255,255,0.15)_100%)]" />
 
-          <div
-            className="
-        absolute inset-0
-        bg-[linear-gradient(180deg,#fff_0%,transparent_35%,#fff_100%)]
-      "
-          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#fff_0%,transparent_35%,#fff_100%)]" />
         </div>
 
-        <div className="container relative">
+        <div className="site-container relative">
           <Breadcrumbs items={[{ label: 'Build a bundle' }]} />
 
           <div className="mx-auto max-w-4xl py-3 text-center sm:py-4">
             <div className="mb-4 inline-flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-7 bg-[#d4bd96]" />
 
-              <span
-                className="
-            text-[9px] font-bold uppercase
-            tracking-[0.25em] text-[#a47b3e]
-          "
-              >
+              <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#a47b3e]">
                 Build it your way
               </span>
 
@@ -102,31 +78,15 @@ export default function BundleBuilder() {
 
             <h1
               id="bundle-page-title"
-              className="
-          text-[clamp(32px,4.1vw,52px)]!
-          font-extrabold! leading-[1.12]!
-          tracking-[-0.045em]! text-[#282921]
-        "
+              className="text-[clamp(32px,4.1vw,52px)]! font-extrabold! leading-[1.12]! tracking-[-0.045em]! text-[#282921]"
             >
               Your essentials.{' '}
-              <span
-                className="
-            block font-serif font-medium! italic
-            tracking-[-0.035em] text-[#ae8346]
-            sm:inline
-          "
-              >
+              <span className="block font-serif font-medium! italic tracking-[-0.035em] text-[#ae8346] sm:inline">
                 Your bundle.
               </span>
             </h1>
 
-            <p
-              className="
-          mx-auto mt-3 max-w-[440px]
-          text-[12px] leading-[1.8] text-[#898378]
-          sm:text-[13px]
-        "
-            >
+            <p className="max-w-[440px] text-[12px] leading-[1.8] text-[#898378] sm:text-[13px]">
               Choose 2–5 eligible products.
               <br className="sm:hidden" /> Your savings grow with every pick.
             </p>
@@ -135,20 +95,17 @@ export default function BundleBuilder() {
           <div className="mx-auto mt-3 max-w-[850px] sm:mt-4">
             <div
               aria-hidden="true"
-              className="
-          mb-4 h-px
-          bg-gradient-to-r from-transparent
-          via-[#e1d3bc] to-transparent
-        "
+              className="mb-4 h-px bg-gradient-to-r from-transparent via-[#e1d3bc] to-transparent"
             />
 
             <BundleMilestones count={selected.length} />
           </div>
         </div>
       </section>
-      <div className="container relative mx-auto min-w-0 pb-14 pt-8 sm:pt-10 lg:pb-20">
+      <div className="site-container relative mx-auto min-w-0 pb-14 pt-8 sm:pt-10 lg:pb-20">
         <div className="min-w-0">
           <BundleSlots
+            products={products}
             onAdd={() => {
               picker.current?.scrollIntoView({ behavior: 'smooth' });
               document.getElementById('bundle-search')?.focus({ preventScroll: true });
@@ -178,15 +135,8 @@ export default function BundleBuilder() {
               </div>
             </div>
             <div className="mb-4 flex w-full min-w-0 items-center gap-3">
-              <div
-                className="
-      flex min-w-0 flex-1 gap-2
-      overflow-x-auto overscroll-x-contain
-      [scrollbar-width:none]
-      [&::-webkit-scrollbar]:hidden
-    "
-              >
-                {['All', 'Chargers', 'Cables', 'Power banks', 'Cases', 'Audio'].map((c) => (
+              <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {['All', ...new Set(products.map((product) => product.category))].map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -205,10 +155,7 @@ export default function BundleBuilder() {
               </div>
 
               <select
-                className="
-      field hidden min-h-9! w-[155px]!
-      shrink-0 text-[10px]! sm:block
-    "
+                className="field hidden min-h-9! w-[155px]! shrink-0 text-[10px]! sm:block"
                 aria-label="Sort bundle products"
                 value={sort}
                 onChange={(event) => {
@@ -230,6 +177,13 @@ export default function BundleBuilder() {
                 Try another search to find your next essential.
               </div>
             )}
+            {limit > 6 && (
+              <div className="mt-3 text-center">
+                <Button size="small" onClick={() => setLimit(6)}>
+                  Show less products
+                </Button>
+              </div>
+            )}
             {limit < list.length && (
               <div className="text-center mt-5">
                 <Button onClick={() => setLimit((n) => n + 9)} size="small">
@@ -239,56 +193,28 @@ export default function BundleBuilder() {
             )}
           </section>
           <aside className="min-w-0 lg:sticky lg:top-24">
-            <BundleSummary />
+            <BundleSummary products={products} />
           </aside>
         </div>
 
         {/* Help and FAQs belong below both main columns, not inside a grid cell. */}
         <div className="mt-12 grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:mt-16">
-          <div
-            className="
-    relative isolate grid gap-5 overflow-hidden
-    rounded-[24px] border border-[#e7dccb]
-    bg-[linear-gradient(120deg,#fcfaf6,#f6efe3)]
-    p-5 sm:grid-cols-[minmax(0,1fr)_auto]
-    sm:items-center sm:p-6
-    shadow-[0_5px_18px_rgba(107,83,44,0.045),inset_0_1px_1px_#ffffff]
-  "
-          >
+          <div className="relative isolate grid gap-5 overflow-hidden rounded-[24px] border border-[#e7dccb] bg-[linear-gradient(120deg,#fcfaf6,#f6efe3)] p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6 shadow-[0_5px_18px_rgba(107,83,44,0.045),inset_0_1px_1px_#ffffff]">
             <div className="flex min-w-0 items-start gap-4 sm:items-center">
-              <span
-                className="
-        grid size-12 shrink-0 place-items-center
-        rounded-[16px] border border-white
-        bg-[#f5ecdc] text-[#a77e3f]
-        shadow-[inset_2px_2px_5px_#9b773d15,inset_-3px_-3px_7px_#ffffff]
-        sm:size-14
-      "
-              >
+              <span className="grid size-12 shrink-0 place-items-center rounded-[16px] border border-white bg-[#f5ecdc] text-[#a77e3f] shadow-[inset_2px_2px_5px_#9b773d15,inset_-3px_-3px_7px_#ffffff] sm:size-14">
                 <LuMessagesSquare size={24} strokeWidth={1.5} aria-hidden="true" />
               </span>
 
               <div className="min-w-0">
-                <span
-                  className="
-          mb-2 block text-[9px] font-bold uppercase
-          tracking-[0.2em] text-[#a78553]
-        "
-                >
+                <span className="mb-2 block text-[9px] font-bold uppercase tracking-[0.2em] text-[#a78553]">
                   A little guidance
                 </span>
 
-                <h3
-                  className="
-          text-[17px]! font-bold! leading-[1.3]!
-          tracking-[-0.03em]! text-[#393a32]
-          sm:text-[20px]!
-        "
-                >
+                <h3 className="text-[17px]! font-bold! leading-[1.3]! tracking-[-0.03em]! text-[#393a32] sm:text-[20px]!">
                   Need help choosing the right fit?
                 </h3>
 
-                <p className="mt-2 max-w-md text-[12px] leading-[1.8] text-[#827a6d]">
+                <p className="max-w-md text-[12px] leading-[1.8] text-[#827a6d]">
                   Check your device, connector and product condition before adding.
                 </p>
               </div>
@@ -297,20 +223,13 @@ export default function BundleBuilder() {
               href="/contact"
               variant="gold"
               size="small"
-              className="
-      group/help min-h-11 w-full
-      justify-center! rounded-full! px-5!
-      sm:w-auto
-    "
+              className="group/help w-full justify-center! rounded-full! px-5! sm:w-auto"
             >
               Ask us
               <LuArrowRight
                 size={16}
                 aria-hidden="true"
-                className="
-        transition-transform duration-200
-        motion-safe:group-hover/help:translate-x-1
-      "
+                className="transition-transform duration-200 motion-safe:group-hover/help:translate-x-1"
               />
             </Button>
           </div>

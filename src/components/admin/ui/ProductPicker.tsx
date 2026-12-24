@@ -62,7 +62,7 @@ export default function ProductPicker({
               <ProductThumb src={p.images[0]} name={p.name} />
               <div className="min-w-0 flex-1">
                 <b className="block text-[12px] leading-5">{p.name}</b>
-                <p className="mt-1 text-[10px] text-[#8a8377]">
+                <p className="text-[10px] text-[#8a8377]">
                   {p.brand} · {money(p.price)}
                 </p>
               </div>

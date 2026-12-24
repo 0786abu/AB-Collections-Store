@@ -1,9 +1,9 @@
-"use client";
-import { LuPrinter } from "react-icons/lu";
-import type { AdminOrder } from "../lib/types";
-import { date, money } from "../lib/utils";
-import Modal from "../ui/Modal";
-import Button from "../ui/Button";
+'use client';
+import { LuPrinter } from 'react-icons/lu';
+import type { AdminOrder } from '../lib/types';
+import { date, money } from '../lib/utils';
+import Modal from '../ui/Modal';
+import Button from '../ui/Button';
 export default function OrderPrintView({
   orders,
   open,
@@ -34,7 +34,7 @@ export default function OrderPrintView({
                 <p>{date(o.placedAt)}</p>
               </div>
             </div>
-            <p className="mt-3 text-[12px]">
+            <p className="text-[12px]">
               {o.address.name} · {o.address.phone}
               <br />
               {o.address.street}, {o.address.city}, {o.address.province}
@@ -42,18 +42,17 @@ export default function OrderPrintView({
             <div className="my-4 border-y border-[#e8e1d4] py-3 text-[12px]">
               {o.lines.map((line) => (
                 <p key={line.id} className="py-1">
-                  {line.kind === "bundle"
-                    ? `${line.name}: ${line.productIds.map((id) => o.products.find((p) => p.id === id)?.name).join(" + ")}`
-                    : o.products.find((p) => p.id === line.productId)
-                        ?.name}{" "}
+                  {line.kind === 'bundle'
+                    ? `${line.name}: ${line.productIds.map((id) => o.products.find((p) => p.id === id)?.name).join(' + ')}`
+                    : o.products.find((p) => p.id === line.productId)?.name}{' '}
                   × {line.quantity}
                 </p>
               ))}
             </div>
             <p className="text-[12px]">
-              {o.payment} · {o.paymentStatus}
+              {o.payment === 'Stripe' ? 'Online payment' : 'Cash on delivery'} · {o.paymentStatus}
               <br />
-              Tracking: {o.tracking || "Not assigned"}
+              Tracking: {o.tracking || 'Not assigned'}
             </p>
             <div className="mt-3 text-right">
               <b>{money(o.total)}</b>

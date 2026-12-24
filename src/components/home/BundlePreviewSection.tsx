@@ -17,12 +17,12 @@ export default function BundlePreviewSection() {
   const items = products.filter((p) => selectedIds.includes(p.id));
   const totals = bundlePrice(items);
   return (
-    <section className="container section">
+    <section className="site-container section">
       <div className="soft-panel gold-panel p-5 sm:p-7">
         <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6">
           <div>
             <h2>Your essentials. Your bundle.</h2>
-            <p className="muted text-xs mt-2">
+            <p className="muted text-xs">
               Pick 2–5 eligible products. Your savings grow with every pick.
             </p>
           </div>
@@ -43,8 +43,8 @@ export default function BundlePreviewSection() {
               <span>You save</span>
               <b>{money(totals.savings)}</b>
             </div>
-            <p className="font-bold text-xs mt-3">Bundle total</p>
-            <p className="gold-text text-[28px] font-extrabold mb-3">{money(totals.total)}</p>
+            <p className="font-bold text-xs">Bundle total</p>
+            <p className="gold-text text-[28px] font-extrabold">{money(totals.total)}</p>
             <Button
               variant="gold"
               className="w-full"

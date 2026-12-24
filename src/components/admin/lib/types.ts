@@ -1,42 +1,48 @@
-import type { Address, Order, OrderStatus, Product } from "@/types";
+import type { Address, Order, OrderStatus, Product } from '@/types';
 
-export type Publication = "Published" | "Draft" | "Archived";
-export type PaymentStatus =
-  "Unpaid" | "Awaiting collection" | "Awaiting verification" | "Paid";
+export type Publication = 'Published' | 'Draft' | 'Archived';
+export type PaymentStatus = 'Unpaid' | 'Awaiting collection' | 'Awaiting verification' | 'Paid';
 export type AdminProduct = Product & {
   sku: string;
+  version?: number;
+  partnerProduct?: string | null;
+  partnerEnabled?: boolean;
   publication: Publication;
   createdAt: string;
   lowStock: number;
 };
 export type AdminCategory = {
+  version?: number;
   id: string;
   name: string;
   slug: string;
   image: string;
   active: boolean;
 };
-export type AdminBrand = { id: string; name: string; active: boolean };
+export type CatalogType = 'category' | 'brand' | 'attribute';
+export type AdminCatalogItem = {
+  id: string;
+  name: string;
+  slug: string;
+  type: CatalogType;
+  image?: string;
+  active: boolean;
+  version?: number;
+};
+export type AdminBrand = {
+  id: string;
+  name: string;
+  active: boolean;
+  slug?: string;
+  version?: number;
+};
 export type PartnerPair = {
   productId: string;
   partnerId: string;
   enabled: boolean;
 };
-export type RelatedSelection = {
-  productId: string;
-  productIds: string[];
-  fallback: boolean;
-};
-export type BundleTier = { count: number; percent: number };
-export type CuratedPackage = {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-  productIds: string[];
-  published: boolean;
-};
 export type AdminCoupon = {
+  version?: number;
   id: string;
   code: string;
   percent: number;
@@ -60,6 +66,8 @@ export type AdminOrder = Order & {
   >;
 };
 export type AdminCustomer = {
+  avatar?: string;
+  version?: number;
   id: string;
   name: string;
   email: string;
@@ -69,26 +77,31 @@ export type AdminCustomer = {
   active: boolean;
   addresses: Address[];
 };
-export type AdminReview = {
-  id: string;
-  productId: string;
-  customerId: string;
-  orderId: string;
-  rating: number;
-  title: string;
-  message: string;
-  date: string;
-  status: "Pending" | "Published" | "Rejected";
-  reply: string;
+export type AdminCustomerDetail = {
+  customer: AdminCustomer;
+  orders: AdminOrder[];
+  summary: { totalOrders: number; orderValue: number };
+  page: number;
+  pages: number;
 };
 export type StockAdjustment = {
   id: string;
   productId: string;
+  productName: string;
+  beforeStock: number;
+  afterStock: number;
   delta: number;
   reason: string;
   note: string;
   date: string;
   by: string;
+};
+export type StockAdjustmentPage = {
+  adjustments: StockAdjustment[];
+  total: number;
+  page: number;
+  pages: number;
+  productId: string;
 };
 export type DeliveryOption = {
   id: string;
@@ -110,16 +123,22 @@ export type AdminState = {
   products: AdminProduct[];
   categories: AdminCategory[];
   brands: AdminBrand[];
-  attributes: string[];
+  attributes: AdminCatalogItem[];
   partners: PartnerPair[];
-  related: RelatedSelection[];
-  packages: CuratedPackage[];
-  tiers: BundleTier[];
   coupons: AdminCoupon[];
   orders: AdminOrder[];
   customers: AdminCustomer[];
-  reviews: AdminReview[];
+  customerDetail?: AdminCustomerDetail | null;
   adjustments: StockAdjustment[];
+  stockHistory: {
+    total: number;
+    page: number;
+    pages: number;
+    productId: string;
+    requestId: string | null;
+    loading: boolean;
+    error: string | null;
+  };
   delivery: DeliveryOption[];
   paymentMethods: { cod: boolean; bank: boolean };
   profile: AdminProfile;
@@ -128,9 +147,9 @@ export type AdminState = {
   error: string | null;
 };
 export const ORDER_STEPS: OrderStatus[] = [
-  "Order placed",
-  "Confirmed",
-  "Packed",
-  "In transit",
-  "Delivered",
+  'Order placed',
+  'Confirmed',
+  'Packed',
+  'In transit',
+  'Delivered',
 ];

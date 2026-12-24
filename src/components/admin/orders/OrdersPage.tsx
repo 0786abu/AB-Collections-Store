@@ -1,39 +1,41 @@
-"use client";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import {
-  LuShoppingCart,
-  LuCheck,
-  LuPackage,
-  LuTruck,
-  LuPrinter,
-} from "react-icons/lu";
-import { useAdminSelector } from "@/redux/admin/hooks";
-import PageHeader from "../ui/PageHeader";
-import StatCard from "../ui/StatCard";
-import Panel from "../ui/Panel";
-import Tabs from "../ui/Tabs";
-import { Field, Select } from "../ui/Fields";
-import Button from "../ui/Button";
-import Pagination from "../ui/Pagination";
-import OrderTable from "./OrderTable";
-import OrderPrintView from "./OrderPrintView";
+'use client';
+import { GetAdminOrders } from '@/redux/admin/actions/orderActions';
+
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { LuShoppingCart, LuCheck, LuPackage, LuTruck, LuPrinter } from 'react-icons/lu';
+import { useAdminDispatch, useAdminSelector } from '@/redux/admin/hooks';
+import PageHeader from '../ui/PageHeader';
+import StatCard from '../ui/StatCard';
+import Panel from '../ui/Panel';
+import Tabs from '../ui/Tabs';
+import { Field, Select } from '../ui/Fields';
+import Button from '../ui/Button';
+import Pagination from '../ui/Pagination';
+import OrderTable from './OrderTable';
+import OrderPrintView from './OrderPrintView';
 const tabs = [
-  "All orders",
-  "Order placed",
-  "Confirmed",
-  "Packed",
-  "In transit",
-  "Delivered",
-  "Cancelled",
+  'All orders',
+  'Order placed',
+  'Confirmed',
+  'Packed',
+  'In transit',
+  'Delivered',
+  'Cancelled',
 ] as const;
 export default function OrdersPage() {
+  const dispatch = useAdminDispatch();
+  useEffect(() => {
+    void dispatch(GetAdminOrders());
+  }, [dispatch]);
   const orders = useAdminSelector((s) => s.admin.orders);
-  const customerId = useSearchParams().get("customer");
-  const [tab, setTab] = useState<(typeof tabs)[number]>("All orders");
-  const [query, setQuery] = useState("");
-  const [method, setMethod] = useState("All");
-  const [range, setRange] = useState("All");
+  const pending = useAdminSelector((s) => s.admin.pending.orders);
+  const error = useAdminSelector((s) => s.admin.error);
+  const customerId = useSearchParams().get('customer');
+  const [tab, setTab] = useState<(typeof tabs)[number]>('All orders');
+  const [query, setQuery] = useState('');
+  const [method, setMethod] = useState('All');
+  const [range, setRange] = useState('All');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [print, setPrint] = useState(false);
@@ -41,13 +43,10 @@ export default function OrdersPage() {
   const rows = orders.filter(
     (o) =>
       (!customerId || o.customerId === customerId) &&
-      (tab === "All orders" || o.status === tab) &&
-      (method === "All" || o.payment === method) &&
-      (range === "All" ||
-        latest - new Date(o.placedAt).getTime() <= Number(range) * 86400000) &&
-      `${o.id} ${o.address.name} ${o.address.phone}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+      (tab === 'All orders' || o.status === tab) &&
+      (method === 'All' || o.payment === method) &&
+      (range === 'All' || latest - new Date(o.placedAt).getTime() <= Number(range) * 86400000) &&
+      `${o.id} ${o.address.name} ${o.address.phone}`.toLowerCase().includes(query.toLowerCase()),
   );
   const size = 8;
   const current = Math.min(page, Math.max(1, Math.ceil(rows.length / size)));
@@ -66,7 +65,7 @@ export default function OrdersPage() {
             <Button
               variant="gold"
               onClick={() => {
-                setTab("Order placed");
+                setTab('Order placed');
                 setPage(1);
               }}
             >
@@ -75,12 +74,14 @@ export default function OrdersPage() {
           </>
         }
       />
+      {pending && <p role="status">Loading orders…</p>}
+      {error && <p role="alert">{error}</p>}
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
-          { label: "New orders", status: "Order placed", icon: LuShoppingCart },
-          { label: "Confirmed", status: "Confirmed", icon: LuCheck },
-          { label: "Packed", status: "Packed", icon: LuPackage },
-          { label: "In transit", status: "In transit", icon: LuTruck },
+          { label: 'New orders', status: 'Order placed', icon: LuShoppingCart },
+          { label: 'Confirmed', status: 'Confirmed', icon: LuCheck },
+          { label: 'Packed', status: 'Packed', icon: LuPackage },
+          { label: 'In transit', status: 'In transit', icon: LuTruck },
         ].map((s) => (
           <StatCard
             key={s.label}
@@ -130,7 +131,7 @@ export default function OrdersPage() {
         >
           <option>All</option>
           <option>Cash on delivery</option>
-          <option>Bank transfer</option>
+          <option>Stripe</option>
         </Select>
       </div>
       <Panel className="p-3! sm:p-4!">
@@ -138,27 +139,18 @@ export default function OrdersPage() {
           orders={rows.slice((current - 1) * size, current * size)}
           selected={selected}
           onSelect={(id) =>
-            setSelected((ids) =>
-              ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
-            )
+            setSelected((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]))
           }
         />
         {selected.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="text-[11px] text-[#a0793d]">
-              {selected.length} orders selected
-            </span>
+            <span className="text-[11px] text-[#a0793d]">{selected.length} orders selected</span>
             <Button small onClick={() => setSelected([])}>
               Clear selection
             </Button>
           </div>
         )}
-        <Pagination
-          count={rows.length}
-          page={current}
-          size={size}
-          onChange={setPage}
-        />
+        <Pagination count={rows.length} page={current} size={size} onChange={setPage} />
       </Panel>
       <OrderPrintView
         orders={orders.filter((o) => selected.includes(o.id))}

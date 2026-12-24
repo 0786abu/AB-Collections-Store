@@ -10,7 +10,7 @@ export default async function ContactPage({
 }) {
   const params = await searchParams;
   return (
-    <div className="container">
+    <div className="site-container">
       <Breadcrumbs items={[{ label: 'Contact us' }]} />
       <div className="grid lg:grid-cols-[.9fr_1.5fr] gap-8 mt-7">
         <ContactIntro />

@@ -15,7 +15,7 @@ import type { Product } from '@/types';
 import { money, salePercent } from '@/lib/money';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { AddToCart } from '@/redux/actions/cartActions';
-import { ToggleWishlist } from '@/redux/actions/accountActions';
+import { ToggleWishlist } from '@/redux/actions/wishlistActions';
 import { ToggleBundleItem } from '@/redux/actions/bundleActions';
 import IconButton from '../ui/IconButton';
 import Button from '../ui/Button';
@@ -50,11 +50,14 @@ export default function ProductCard({
   badge,
 }: ProductCardProps) {
   const dispatch = useAppDispatch();
-  const ready = useAppSelector((s) => s.ui.hydrated);
-  const saved = useAppSelector((s) => s.account.wishlist.includes(p.id));
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
+  const ready = mode === 'bundle' || hydrated;
+  const isWishing = useAppSelector((s) => !!s.wishlist.pending[p.id]);
+  const saved = useAppSelector((s) => s.wishlist.ids.includes(p.id));
   const bundleSelected = useAppSelector((s) => s.bundle.selectedIds.includes(p.id));
   // Loading belongs to this card, not the entire product grid.
-  const [isAdding, setIsAdding] = useState(false);
+  const isAdding = useAppSelector((state) => !!state.cart.pending['add:' + p.id]);
+
   const addingRef = useRef(false);
   const mountedRef = useRef(false);
   useEffect(() => {
@@ -133,19 +136,34 @@ export default function ProductCard({
   const wished = ready && saved;
   const sale = salePercent(p.price, p.originalPrice);
   const isSelected = mode === 'bundle' ? bundleSelected : selected;
-  const cartDisabled = !ready || isAdding || p.stock <= 0;
+  const used = useAppSelector((state) =>
+    state.cart.lines.reduce(
+      (n, line) =>
+        n +
+        ((line.kind === 'bundle' ? line.productIds : [line.productId]).includes(p.id)
+          ? line.quantity
+          : 0),
+      0,
+    ),
+  );
+  const latestStock = useAppSelector(
+    (state) => state.cart.products.find((product) => product.id === p.id)?.stock ?? p.stock,
+  );
+  const remaining = Math.max(0, Math.min(p.stock, latestStock) - used);
+  const cartDisabled = !ready || isAdding || remaining <= 0;
   const wishlistLabel = wished ? `Remove ${p.name} from wishlist` : `Save ${p.name} to wishlist`;
   function handleWishlist(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
-    if (!ready) return;
-    dispatch(ToggleWishlist(p.id));
+    if (!ready || isWishing) return;
+    const productId = p.id;
+    void dispatch(ToggleWishlist(productId));
   }
   function handleBundle(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
     if (!ready) return;
-    dispatch(ToggleBundleItem(p.id));
+    dispatch(ToggleBundleItem(p.id, p));
   }
   async function handleAddToCart(event: MouseEvent<HTMLButtonElement>, quantity = 1) {
     event.preventDefault();
@@ -153,31 +171,33 @@ export default function ProductCard({
     if (!ready || addingRef.current || p.stock <= 0) return;
     // Ref prevents duplicate clicks before React rerenders.
     addingRef.current = true;
-    setIsAdding(true);
+
     try {
       await dispatch(AddToCart(p.id, quantity));
     } catch {
       toast.error('Could not add this product. Please try again.');
     } finally {
       addingRef.current = false;
-      if (mountedRef.current) {
-        setIsAdding(false);
-      }
     }
   }
-  const wishlistIcon =
-    mode === 'wishlist' ? (
-      <LuX size={16} aria-hidden="true" />
-    ) : (
-      <LuHeart
-        size={16}
-        aria-hidden="true"
-        style={{
-          fill: wished ? 'currentColor' : 'none',
-        }}
-        strokeWidth={wished ? 1.8 : 1.6}
-      />
-    );
+  const wishlistIcon = isWishing ? (
+    <LuLoaderCircle
+      size={16}
+      className="animate-spin motion-reduce:animate-none"
+      aria-hidden="true"
+    />
+  ) : mode === 'wishlist' ? (
+    <LuX size={16} aria-hidden="true" />
+  ) : (
+    <LuHeart
+      size={16}
+      aria-hidden="true"
+      style={{
+        fill: wished ? 'currentColor' : 'none',
+      }}
+      strokeWidth={wished ? 1.8 : 1.6}
+    />
+  );
   const cartIcon = isAdding ? (
     <LuLoaderCircle
       size={19}
@@ -191,7 +211,7 @@ export default function ProductCard({
     return (
       <EditorialCard
         key={`${p.id}-${design}`}
-        product={p}
+        product={{ ...p, stock: remaining }}
         design={design}
         mode={mode}
         badge={badge}
@@ -201,6 +221,7 @@ export default function ProductCard({
         wished={wished}
         wishlistLabel={wishlistLabel}
         wishlistIcon={wishlistIcon}
+        wishlistPending={isWishing}
         onWishlist={handleWishlist}
         ready={ready}
         adding={isAdding}
@@ -246,16 +267,7 @@ export default function ProductCard({
           <CurvedCardGallery key={p.id} product={p} fade={imageFade} />
 
           {/* Editorial label */}
-          <div
-            className="
-            pointer-events-none absolute left-[5.5%] top-[6%]
-            z-10 max-w-[63%] border-l-2 border-[#b69a70]
-            pl-[2.8cqw]
-            text-[clamp(8px,3cqw,11px)]
-            font-semibold uppercase leading-[1.45]
-            tracking-[0.15em] text-[#aa8960]
-          "
-          >
+          <div className="pointer-events-none absolute left-[5.5%] top-[6%] z-10 max-w-[63%] border-l-2 border-[#b69a70] pl-[2.8cqw] text-[clamp(8px,3cqw,11px)] font-semibold uppercase leading-[1.45] tracking-[0.15em] text-[#aa8960]">
             {badge || (
               <>
                 The
@@ -269,7 +281,8 @@ export default function ProductCard({
           <button
             type="button"
             onClick={handleWishlist}
-            disabled={!ready}
+            disabled={!ready || isWishing}
+            aria-busy={isWishing}
             aria-label={wishlistLabel}
             aria-pressed={wished}
             title={wishlistLabel}
@@ -301,10 +314,7 @@ export default function ProductCard({
               checked={selected}
               onChange={onSelect}
               onClick={(event) => event.stopPropagation()}
-              className="
-              absolute left-[6%] top-[23%] z-20
-              size-4 cursor-pointer accent-[#b38b4d]
-            "
+              className="absolute left-[6%] top-[23%] z-20 size-4 cursor-pointer accent-[#b38b4d]"
             />
           )}
 
@@ -316,27 +326,7 @@ export default function ProductCard({
             title={actionLabel}
             aria-busy={!isBundle && isAdding}
             aria-pressed={isBundle ? bundleSelected : undefined}
-            className="
-            absolute bottom-[2%] right-[4%] z-20
-            grid size-[15cqw] min-h-9 min-w-9
-            max-h-[58px] max-w-[58px]
-            place-items-center rounded-full
-            border border-[#d5bc8b]
-            bg-[linear-gradient(145deg,#dfc99e_0%,#b89a60_48%,#85672e_100%)]
-            text-white
-            ring-[5px] ring-white
-            shadow-[0_5px_12px_rgba(130,98,44,0.20),inset_0_1px_2px_rgba(255,255,255,0.45)]
-            transition-[transform,box-shadow] duration-200
-            hover:shadow-[0_7px_16px_rgba(130,98,44,0.28)]
-            active:scale-95
-            disabled:cursor-not-allowed disabled:opacity-50
-            focus-visible:outline-2
-            focus-visible:outline-offset-[6px]
-            focus-visible:outline-[#a77d37]
-            motion-reduce:transform-none
-            motion-reduce:transition-none
-            [&>svg]:size-[clamp(17px,6.5cqw,25px)]
-          "
+            className="absolute bottom-[2%] right-[4%] z-20 grid size-[15cqw] min-h-9 min-w-9 max-h-[58px] max-w-[58px] place-items-center rounded-full border border-[#d5bc8b] bg-[linear-gradient(145deg,#dfc99e_0%,#b89a60_48%,#85672e_100%)] text-white ring-[5px] ring-white shadow-[0_5px_12px_rgba(130,98,44,0.20),inset_0_1px_2px_rgba(255,255,255,0.45)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_7px_16px_rgba(130,98,44,0.28)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-[#a77d37] motion-reduce:transform-none motion-reduce:transition-none [&>svg]:size-[clamp(17px,6.5cqw,25px)]"
           >
             {isBundle ? (
               bundleSelected ? (
@@ -353,25 +343,12 @@ export default function ProductCard({
         {/* Product details */}
         <div className="flex flex-1 flex-col px-[5.5cqw] pb-[3cqw] pt-[5cqw]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className="
-              text-[clamp(8px,3cqw,11px)]
-              font-semibold uppercase tracking-[0.14em]
-              text-[#918b82]
-            "
-            >
+            <span className="text-[clamp(8px,3cqw,11px)] font-semibold uppercase tracking-[0.14em] text-[#918b82]">
               {p.brand}
             </span>
 
             {p.condition === 'Pre-owned' && (
-              <span
-                className="
-                rounded-full bg-[#f7f0e4]
-                px-[2cqw] py-[0.8cqw]
-                text-[clamp(7px,2.5cqw,9px)]
-                font-medium text-[#997340]
-              "
-              >
+              <span className="rounded-full bg-[#f7f0e4] px-[2cqw] py-[0.8cqw] text-[clamp(7px,2.5cqw,9px)] font-medium text-[#997340]">
                 Pre-owned
               </span>
             )}
@@ -379,78 +356,34 @@ export default function ProductCard({
 
           <Link
             href={`/product/${p.slug}`}
-            className="
-            mt-[2cqw] block
-            text-[clamp(14px,6.3cqw,24px)]
-            font-extrabold leading-[1.15]
-            tracking-[-0.035em] text-[#191917]
-            transition-colors hover:text-[#997137]
-            focus-visible:outline-2
-            focus-visible:outline-[#b38b4d]
-          "
+            className="mt-[2cqw] block text-[clamp(14px,6.3cqw,24px)] font-extrabold leading-[1.15] tracking-[-0.035em] text-[#191917] transition-colors hover:text-[#997137] focus-visible:outline-2 focus-visible:outline-[#b38b4d]"
           >
             <span className="line-clamp-2">{p.name}</span>
           </Link>
 
           {featureText && (
-            <p
-              className="
-              mt-[2cqw] line-clamp-2
-              text-[clamp(9px,3.5cqw,13px)]
-              leading-relaxed text-[#918b83]
-            "
-            >
+            <p className="line-clamp-2 text-[clamp(9px,3.5cqw,13px)] leading-relaxed text-[#918b83]">
               {featureText}
             </p>
           )}
 
           {/* Soft inset price bar */}
           <div className="mt-auto pt-[4cqw]">
-            <div
-              className="
-              -mx-[2.5cqw] flex min-w-0 flex-wrap
-              items-center justify-between
-              gap-x-[2cqw] gap-y-2
-              rounded-[4.5cqw] border border-white
-              bg-[linear-gradient(135deg,#f8f6f2,#f2eee8)]
-              px-[3cqw] py-[3cqw]
-              shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]
-            "
-            >
+            <div className="-mx-[2.5cqw] flex min-w-0 flex-wrap items-center justify-between gap-x-[2cqw] gap-y-2 rounded-[4.5cqw] border border-white bg-[linear-gradient(135deg,#f8f6f2,#f2eee8)] px-[3cqw] py-[3cqw] shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-[2cqw] gap-y-1">
-                <strong
-                  className="
-                  whitespace-nowrap
-                  text-[clamp(14px,6cqw,24px)]
-                  font-extrabold leading-tight
-                  tracking-[-0.04em] text-[#191917]
-                "
-                >
+                <strong className="whitespace-nowrap text-[clamp(14px,6cqw,24px)] font-extrabold leading-tight tracking-[-0.04em] text-[#191917]">
                   {money(p.price)}
                 </strong>
 
                 {sale > 0 && (
-                  <span
-                    className="
-                    whitespace-nowrap
-                    text-[clamp(8px,3.2cqw,12px)]
-                    font-medium text-[#969087] line-through
-                  "
-                  >
+                  <span className="whitespace-nowrap text-[clamp(8px,3.2cqw,12px)] font-medium text-[#969087] line-through">
                     {money(p.originalPrice!)}
                   </span>
                 )}
               </div>
 
               {sale > 0 && !isBundle && (
-                <span
-                  className="
-                  shrink-0 rounded-full
-                  bg-[#f8e9cc] px-[2.6cqw] py-[1.5cqw]
-                  text-[clamp(8px,3cqw,12px)]
-                  font-bold leading-none text-[#936b28]
-                "
-                >
+                <span className="shrink-0 rounded-full bg-[#f8e9cc] px-[2.6cqw] py-[1.5cqw] text-[clamp(8px,3cqw,12px)] font-bold leading-none text-[#936b28]">
                   −{sale}%
                 </span>
               )}
@@ -527,30 +460,9 @@ export default function ProductCard({
         />
         {/* Discount ribbon */}
         {sale > 0 && !isBundle && (
-          <div
-            className="
-              pointer-events-none absolute left-[3.5%] top-0 z-30
-              h-[33cqw] max-h-[100px]
-              w-[12.5cqw] max-w-[38px]
-              drop-shadow-[2px_3px_3px_rgba(125,86,30,0.2)]
-            "
-          >
-            <div
-              className="
-                flex size-full justify-center
-                border-x border-white/40 pt-[5cqw]
-                bg-[linear-gradient(120deg,#e5c88f_0%,#c5974f_55%,#a57129_100%)]
-                [clip-path:polygon(0_0,100%_0,100%_82%,0_100%)]
-              "
-            >
-              <span
-                className="
-                  h-fit rotate-180
-                  text-[clamp(10px,5.3cqw,16px)]
-                  font-extrabold leading-none text-white
-                  [writing-mode:vertical-rl]
-                "
-              >
+          <div className="pointer-events-none absolute left-[3.5%] top-0 z-30 h-[33cqw] max-h-[100px] w-[12.5cqw] max-w-[38px] drop-shadow-[2px_3px_3px_rgba(125,86,30,0.2)]">
+            <div className="flex size-full justify-center border-x border-white/40 pt-[5cqw] bg-[linear-gradient(120deg,#e5c88f_0%,#c5974f_55%,#a57129_100%)] [clip-path:polygon(0_0,100%_0,100%_82%,0_100%)]">
+              <span className="h-fit rotate-180 text-[clamp(10px,5.3cqw,16px)] font-extrabold leading-none text-white [writing-mode:vertical-rl]">
                 −{sale}%
               </span>
             </div>
@@ -578,7 +490,8 @@ export default function ProductCard({
           title={wishlistLabel}
           aria-label={wishlistLabel}
           aria-pressed={wished}
-          disabled={!ready}
+          disabled={!ready || isWishing}
+          aria-busy={isWishing}
           onClick={handleWishlist}
           className={`
             pointer-events-auto absolute
@@ -608,10 +521,7 @@ export default function ProductCard({
             checked={selected}
             onChange={onSelect}
             onClick={(event) => event.stopPropagation()}
-            className="
-              absolute right-[4%] top-[25%] z-50
-              size-4 cursor-pointer accent-[#b58232]
-            "
+            className="absolute right-[4%] top-[25%] z-50 size-4 cursor-pointer accent-[#b58232]"
           />
         )}
         {/* Absolute product content */}
@@ -625,27 +535,14 @@ export default function ProductCard({
             }
           `}
         >
-          <div
-            className="
-              truncate text-[clamp(7px,2.8cqw,9px)]
-              font-bold uppercase leading-tight
-              tracking-[0.22em] text-[#a87935]
-            "
-          >
+          <div className="truncate text-[clamp(7px,2.8cqw,9px)] font-bold uppercase leading-tight tracking-[0.22em] text-[#a87935]">
             {p.brand}
             <span className="mx-[1.5cqw] text-[#bfa782]">/</span>
             {p.category}
           </div>
           <Link
             href={`/product/${p.slug}`}
-            className="
-              mt-[1.4cqw] block
-              text-[clamp(14px,8cqw,25px)]!
-              font-extrabold! leading-[1.06]!
-              tracking-[-0.045em]!
-              text-[#171411] transition-colors
-              hover:text-[#996319]
-            "
+            className="mt-[1.4cqw] block text-[clamp(14px,8cqw,25px)]! font-extrabold! leading-[1.06]! tracking-[-0.045em]! text-[#171411] transition-colors hover:text-[#996319]"
           >
             <span className="line-clamp-2">{displayName}</span>
           </Link>
@@ -654,14 +551,7 @@ export default function ProductCard({
               {specs.map((spec) => (
                 <span
                   key={spec}
-                  className="
-                    min-w-0 max-w-[49%] truncate
-                    rounded-full border border-white
-                    bg-[#fcfaf6] px-[4cqw] py-[1.6cqw]
-                    text-[clamp(8px,3.4cqw,11px)]
-                    font-semibold leading-none text-[#4a433a]
-                    shadow-[3px_4px_7px_rgba(113,88,53,0.10),-3px_-3px_7px_rgba(255,255,255,0.95)]
-                  "
+                  className="min-w-0 max-w-[49%] truncate rounded-full border border-white bg-[#fcfaf6] px-[4cqw] py-[1.6cqw] text-[clamp(8px,3.4cqw,11px)] font-semibold leading-none text-[#4a433a] shadow-[3px_4px_7px_rgba(113,88,53,0.10),-3px_-3px_7px_rgba(255,255,255,0.95)]"
                 >
                   {spec}
                 </span>
@@ -689,23 +579,11 @@ export default function ProductCard({
               ${horizontal ? 'pr-[16cqw]' : 'pr-[23cqw]'}
             `}
           >
-            <strong
-              className="
-                whitespace-nowrap text-[clamp(13px,7.8cqw,25px)]
-                font-extrabold leading-none
-                tracking-[-0.035em] text-[#995e09]
-              "
-            >
+            <strong className="whitespace-nowrap text-[clamp(13px,7.8cqw,25px)] font-extrabold leading-none tracking-[-0.035em] text-[#995e09]">
               {money(p.price)}
             </strong>
             {sale > 0 && (
-              <span
-                className="
-                  whitespace-nowrap text-[clamp(7px,3.6cqw,11px)]
-                  font-medium leading-none
-                  text-[#8a8177] line-through
-                "
-              >
+              <span className="whitespace-nowrap text-[clamp(7px,3.6cqw,11px)] font-medium leading-none text-[#8a8177] line-through">
                 {money(p.originalPrice!)}
               </span>
             )}
@@ -776,7 +654,8 @@ export default function ProductCard({
             label={wishlistLabel}
             active={wished}
             aria-pressed={wished}
-            disabled={!ready}
+            disabled={!ready || isWishing}
+            aria-busy={isWishing}
             onClick={handleWishlist}
           >
             {wishlistIcon}
@@ -799,7 +678,7 @@ export default function ProductCard({
           {p.name}
         </Link>
         {!horizontal && mode === 'default' && (
-          <div className="card-tags mt-2 flex flex-wrap gap-1">
+          <div className="card-tags mt-2 flex [@media(max-width:767px)]:hidden flex-wrap gap-1">
             {p.tags.slice(0, 2).map((tag) => (
               <span key={tag} className="pill px-2! py-1! text-[9px]!">
                 {tag}
@@ -807,10 +686,14 @@ export default function ProductCard({
             ))}
           </div>
         )}
-        <div className="card-price-row mt-3 flex items-end justify-between gap-2">
+        <div className="card-price-row mt-3 flex items-end justify-between gap-2 [@media(max-width:767px)]:gap-[5px]">
           <div>
             <span className={`card-price ${sale ? 'gold-text' : ''}`}>{money(p.price)}</span>
-            {sale > 0 && <span className="card-old ml-2">{money(p.originalPrice!)}</span>}
+            {sale > 0 && (
+              <span className="card-old ml-2 [@media(max-width:767px)]:ml-0">
+                {money(p.originalPrice!)}
+              </span>
+            )}
           </div>
           {mode === 'default' && (
             <IconButton
